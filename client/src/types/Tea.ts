@@ -1,8 +1,13 @@
+/** Every tea type a tea can have. */
+export const TEA_TYPES = ['green', 'purple', 'red', 'white', 'yellow', 'puerh', 'oolong'] as const
+
+export type TeaType = typeof TEA_TYPES[number]
+
 export interface Tea {
     id: string
     user_id?: string
     name: string
-    type: 'green' | 'purple' | 'red' | 'white' | 'yellow' | 'puerh' | 'oolong'
+    type: TeaType
     inventory: string
     origin?: string
     year?: string

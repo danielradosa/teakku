@@ -45,11 +45,13 @@ export default function BrewFilters({
 
     return (
         <section className="brew-filters" style={{ flex: '1 1 100%' }}>
-            <h2 onClick={toggleFilters}>
-                {t('brews_filter_title')}
-                <span className="toggle-label">
-                    {showFilters ? `– ${t('general_show_filters')}` : `+ ${t('general_show_filters')}`}
-                </span>
+            <h2>
+                <button type="button" className="heading-toggle" aria-expanded={showFilters} onClick={toggleFilters}>
+                    {t('brews_filter_title')}
+                    <span className="toggle-label">
+                        {showFilters ? `– ${t('general_show_filters')}` : `+ ${t('general_show_filters')}`}
+                    </span>
+                </button>
             </h2>
             <div className={`filter-wrap ${showFilters ? 'visible' : 'hidden'}`}>
                 <label className='filter-label'>

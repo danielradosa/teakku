@@ -68,13 +68,13 @@ export default function PresetItem({ preset, teas, onEdit, onDelete, onSyncType 
                 )}
             </div>
             <div className="brew-actions">
-                <button className="btn btn-info" onClick={() => onEdit(preset)}>
+                <button className="btn btn-info" onClick={() => onEdit(preset)} aria-label={t('preset_edit_title')}>
                     <i className="bxr bx-edit" />
                 </button>
                 <button
                     className="btn btn-danger"
                     onClick={() => onDelete(preset.id)}
-                    aria-label="Delete preset"
+                    aria-label={t('preset_delete_aria')}
                 >
                     <i className="bxr bx-trash" />
                 </button>

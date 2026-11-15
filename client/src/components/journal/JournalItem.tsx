@@ -94,8 +94,8 @@ export default function JournalItem({ journal, tea, getBrewName, onEdit, onDelet
             </div>
 
             <div className="journal-actions">
-                <button className="btn btn-info" onClick={() => onEdit(journal)}><i className="bxr bx-edit" /></button>
-                <button className="btn btn-danger" onClick={() => onDelete(journal.id)}><i className="bxr bx-trash" /></button>
+                <button className="btn btn-info" onClick={() => onEdit(journal)} aria-label={t('journals_edit')}><i className="bxr bx-edit" /></button>
+                <button className="btn btn-danger" onClick={() => onDelete(journal.id)} aria-label={t('journal_delete_aria')}><i className="bxr bx-trash" /></button>
             </div>
         </li>
     )

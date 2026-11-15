@@ -1,5 +1,6 @@
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
 import { t } from 'i18next'
+import { teaTypeColor } from '@/helpers/teaColors'
 import type { Tea } from '@/types/Tea'
 
 interface PieChartProps {
@@ -11,17 +12,6 @@ interface CustomLabelProps {
     y?: number
     value?: number
     name?: string
-}
-
-const TEA_COLORS: Record<string, string> = {
-    green: '#9BD77D',
-    white: '#e8e8e8ff',
-    black: '#C86B2A',
-    oolong: '#A28D5B',
-    sheng: '#C9D67C',
-    shou: '#4A2F1B',
-    yellow: '#F4D36B',
-    purple: '#8B6F9C',
 }
 
 function TeaTypePieChart({ teas }: PieChartProps) {
@@ -54,7 +44,7 @@ function TeaTypePieChart({ teas }: PieChartProps) {
                 <text
                     x={x - 21.5}
                     y={y}
-                    fill={TEA_COLORS[name]}
+                    fill={teaTypeColor(name)}
                     fontSize={14}
                     dominantBaseline="middle"
                 >
@@ -79,7 +69,7 @@ function TeaTypePieChart({ teas }: PieChartProps) {
                         {data.map((item) => (
                             <Cell
                                 key={item.name}
-                                fill={TEA_COLORS[item.name] ?? '#ccc'}
+                                fill={teaTypeColor(item.name)}
                             />
                         ))}
                     </Pie>

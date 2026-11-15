@@ -82,7 +82,7 @@ export default function JournalForm({
 
     const handleSubmit = async () => {
         if (!local.title?.trim() || !local.content?.trim()) {
-            alert('Title and content required')
+            alert(t('journal_alert_title_content'))
             return
         }
 

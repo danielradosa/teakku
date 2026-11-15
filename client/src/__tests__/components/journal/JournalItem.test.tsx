@@ -1,7 +1,8 @@
 import '@/lang'
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import JournalItem from '@/components/journal/JournalItem'
 import type { Journal } from '@/types/Journal'
+import { marker, switchToEnglish, switchToMarkerLanguage } from '@/__tests__/support/markerLanguage'
 
 const T0 = '2026-11-01T08:00:00.000Z'
 
@@ -93,5 +94,31 @@ describe('JournalItem: the stars of a rating', () => {
         const withNull = renderItem(null).container.innerHTML
 
         expect(withNull).toBe(withoutRating)
+    })
+})
+
+describe('JournalItem: the icon-only buttons', () => {
+    afterEach(async () => {
+        await switchToEnglish()
+    })
+
+    it('have names a screen reader can say, from the language files', async () => {
+        const onEdit = vi.fn()
+        const onDelete = vi.fn()
+        const { unmount } = render(
+            <JournalItem journal={journal(3)} tea={undefined} getBrewName={() => ''} onEdit={onEdit} onDelete={onDelete} />
+        )
+
+        fireEvent.click(screen.getByRole('button', { name: 'Edit journal' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete journal' }))
+        expect(onEdit).toHaveBeenCalledWith(journal(3))
+        expect(onDelete).toHaveBeenCalledWith('j-1')
+        for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName()
+        unmount()
+
+        await switchToMarkerLanguage()
+        render(<JournalItem journal={journal(3)} tea={undefined} getBrewName={() => ''} onEdit={() => {}} onDelete={() => {}} />)
+        expect(screen.getByRole('button', { name: marker('journals_edit') })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: marker('journal_delete_aria') })).toBeInTheDocument()
     })
 })

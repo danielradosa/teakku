@@ -92,6 +92,26 @@ small {
     outline-offset: 2px;
 }
 
+/* A button that reads as its heading's text (the filter panels' toggles): no
+   button look, the heading's own font and colour, and the .btn focus ring. */
+.heading-toggle {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+.heading-toggle:focus-visible {
+    outline: 2px solid var(--brand-secondary);
+    outline-offset: 2px;
+}
+
 .btn-ghost {
     background-color: transparent;
     color: var(--text-color);

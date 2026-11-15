@@ -27,11 +27,13 @@ export default function TeaFilters({
 }: TeaFiltersProps) {
     return (
         <section className="tea-filters" style={{ flex: '1 1 100%' }}>
-            <h2 onClick={toggleFilters}>
-                {t('teas_filter')}
-                <span className="toggle-label">
-                    {showFilters ? `– ${t('general_hide_filters')}` : `+ ${t('general_show_filters')}`}
-                </span>
+            <h2>
+                <button type="button" className="heading-toggle" aria-expanded={showFilters} onClick={toggleFilters}>
+                    {t('teas_filter')}
+                    <span className="toggle-label">
+                        {showFilters ? `– ${t('general_hide_filters')}` : `+ ${t('general_show_filters')}`}
+                    </span>
+                </button>
             </h2>
             <div className={`filter-wrap ${showFilters ? 'visible' : 'hidden'}`}>
                 <label className='filter-label'>
@@ -40,7 +42,7 @@ export default function TeaFilters({
                         <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
                             <option value="">{t('teas_select_type')}</option>
                             {[...new Set(teas.map(tea => tea.type))].map(type =>
-                                <option value={type} key={type}>{type}</option>
+                                <option value={type} key={type}>{t(`tea_tag_${type}`)}</option>
                             )}
                         </select>
                         <span className='arr-down'></span>

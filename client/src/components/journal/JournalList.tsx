@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import InfiniteScroll from 'react-infinite-scroll-component'
 import JournalItem from '@/components/journal/JournalItem'
+import { newestAddedFirst } from '@/helpers/addedOrder'
 import type { Journal } from '@/types/Journal'
 import type { Tea } from '@/types/Tea'
 import type { Brew, Preset } from '@/types/Brew'
@@ -20,12 +21,7 @@ export default function JournalList({ journals, teas, getBrewName, onEdit, onDel
     const batchSize = 6
     const [journalItemsToShow, setJournalItemsToShow] = useState(batchSize)
 
-    const sortedJournals = [...journals].sort((a, b) => {
-        if (a.dateAdded && b.dateAdded) {
-            return new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime()
-        }
-        return b.id.localeCompare(a.id)
-    })
+    const sortedJournals = [...journals].sort(newestAddedFirst)
 
     const fetchMore = () => setJournalItemsToShow(prev => prev + batchSize)
 

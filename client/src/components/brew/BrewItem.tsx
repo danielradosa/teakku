@@ -74,10 +74,10 @@ export default function BrewItem({
                 )}
             </div>
             <div className="brew-actions">
-                <button className="btn btn-quick" onClick={() => onToPreset(brew)}>
+                <button className="btn btn-quick" onClick={() => onToPreset(brew)} aria-label={t('brew_to_preset_aria')}>
                     <i className="bxr bx-copy" />
                 </button>
-                <button className="btn btn-danger" onClick={() => onDelete(brew.id)}>
+                <button className="btn btn-danger" onClick={() => onDelete(brew.id)} aria-label={t('brew_delete_aria')}>
                     <i className="bxr bx-trash" />
                 </button>
             </div>

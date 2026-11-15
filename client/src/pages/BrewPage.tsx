@@ -110,7 +110,7 @@ function BrewPage() {
 
     const handleBrewToPreset = (brew: Brew) => {
         const tea = teas.find(t => t.id === brew.teaId)
-        if (!tea) return alert('Tea not found for this brew')
+        if (!tea) return alert(t('brew_alert_tea_not_found'))
 
         const newPreset: Omit<Preset, 'id' | 'created_at' | 'updated_at' | 'user_id' | 'deleted_at'> = {
             name: `${tea.name} ${t('preset_from_brew')}`,

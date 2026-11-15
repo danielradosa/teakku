@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import InfiniteScroll from 'react-infinite-scroll-component'
 import TeaItem from '@/components/tea/TeaItem'
+import { newestAddedFirst } from '@/helpers/addedOrder'
 import { teaImageSrc, useSignedTeaImages } from '@/helpers/teaImages'
 import type { Tea } from '@/types/Tea'
 import { t } from 'i18next'
@@ -15,12 +16,7 @@ export default function TeaList({ teas, deleteTea, onEdit }: TeaListProps) {
     const batchSize = 6
     const [teaItemsToShow, setTeaItemsToShow] = useState(batchSize)
 
-    const sortedTeas = [...teas].sort((a, b) => {
-        if (a.dateAdded && b.dateAdded) {
-            return new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime()
-        }
-        return b.id.localeCompare(a.id)
-    })
+    const sortedTeas = [...teas].sort(newestAddedFirst)
 
     const shownTeas = sortedTeas.slice(0, teaItemsToShow)
     const signedImages = useSignedTeaImages(shownTeas)

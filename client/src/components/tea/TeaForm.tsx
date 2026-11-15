@@ -124,7 +124,7 @@ export default function TeaForm({ tea, onChange, onSubmit, isEditing = false, on
     }
 
     const handleSubmit = () => {
-        if (!form.name.trim()) return alert('A tea name is required')
+        if (!form.name.trim()) return alert(t('tea_alert_name_required'))
 
         // Saving an existing tea: updateTea deletes the photo the tea had when the
         // form opened, if the edit changed it, once the server copy no longer points at it.

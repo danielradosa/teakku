@@ -95,10 +95,10 @@ export default function TeaItem({ tea, imageSrc, deleteTea, onEdit }: TeaItemPro
             </div>
 
             <div className="tea-actions">
-                <button className="btn btn-info" onClick={() => onEdit(tea)}>
+                <button className="btn btn-info" onClick={() => onEdit(tea)} aria-label={t('tea_edit_aria')}>
                     <i className="bxr bx-edit" />
                 </button>
-                <button className="btn btn-danger" onClick={() => deleteTea(tea.id)}>
+                <button className="btn btn-danger" onClick={() => deleteTea(tea.id)} aria-label={t('tea_delete_aria')}>
                     <i className="bxr bx-trash" />
                 </button>
             </div>

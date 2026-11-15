@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import i18n from '@/lang'
 import type { Preset } from '@/types/Brew'
 import type { Tea } from '@/types/Tea'
+import { marker, switchToEnglish, switchToMarkerLanguage } from '@/__tests__/support/markerLanguage'
 
 const toast = vi.hoisted(() => ({ success: vi.fn() }))
 vi.mock('react-hot-toast', () => ({ default: toast }))
@@ -634,5 +635,36 @@ describe('the screen wake lock during a countdown', () => {
 
         tick(5_000)
         expect(shownTime()).toBe('55s')
+    })
+})
+
+describe('making a preset from a brew', () => {
+    it('alerts in the language files\' words when the brew\'s tea is gone', async () => {
+        localStorage.setItem('brews', JSON.stringify([{
+            id: 'brew-1',
+            teaId: 'tea-gone',
+            startedAt: '2026-11-13T09:00:00Z',
+            infusions: [{ number: 1, actualTime: 30 }],
+            updated_at: '2026-11-13T09:00:00Z',
+            deleted_at: null,
+        }]))
+        const alert = vi.fn()
+        vi.stubGlobal('alert', alert)
+        try {
+            const { BrewPage } = await loadApp()
+            render(<BrewPage />)
+            const copyButton = () => document.querySelector('.brew-item .bx-copy')!.closest('button')!
+
+            fireEvent.click(copyButton())
+            expect(alert.mock.calls).toEqual([['Tea not found for this brew']])
+
+            await act(async () => { await switchToMarkerLanguage() })
+            alert.mockClear()
+            fireEvent.click(copyButton())
+            expect(alert.mock.calls).toEqual([[marker('brew_alert_tea_not_found')]])
+        } finally {
+            await act(async () => { await switchToEnglish() })
+            vi.unstubAllGlobals()
+        }
     })
 })

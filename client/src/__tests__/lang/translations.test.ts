@@ -7,7 +7,9 @@ import ko from '@/lang/ko.json'
 // The five language files are flat maps from key to string. i18next falls back
 // to English for a key a file lacks, and shows nothing for an empty value, so
 // the files must hold the same keys, every value must have text, and every
-// language must use the same {{placeholders}} for a key.
+// language must use the same {{placeholders}} for a key. A sentence with a
+// link in it (<Trans>) marks the link text with tags such as <a>…</a>; a
+// language whose tags differ loses the link, so the tags must match too.
 
 type LanguageFile = Record<string, unknown>
 
@@ -23,13 +25,17 @@ function placeholders(value: string): string {
     return [...value.matchAll(/\{\{\s*([^{}]*?)\s*\}\}/g)].map(match => `{{${match[1]}}}`).sort().join(' ')
 }
 
+function tags(value: string): string {
+    return [...value.matchAll(/<\/?[^<>]*>/g)].map(match => match[0]).join(' ')
+}
+
 /** Every way the files are out of step, one line each, naming the file and the key. */
 function languageFileProblems(files: Record<string, LanguageFile>): string[] {
     const problems: string[] = []
     const keys = new Set(Object.values(files).flatMap(file => Object.keys(file)))
 
     for (const key of [...keys].sort()) {
-        let reference: { file: string; placeholders: string } | null = null
+        let reference: { file: string; placeholders: string; tags: string } | null = null
         for (const [file, data] of Object.entries(files)) {
             if (!Object.hasOwn(data, key)) {
                 problems.push(`${file}: missing key "${key}"`)
@@ -43,9 +49,15 @@ function languageFileProblems(files: Record<string, LanguageFile>): string[] {
             if (value.trim() === '') problems.push(`${file}: "${key}" is empty`)
 
             const used = placeholders(value)
-            if (!reference) reference = { file, placeholders: used }
-            else if (used !== reference.placeholders) {
-                problems.push(`${file}: "${key}" has placeholders [${used}], ${reference.file} has [${reference.placeholders}]`)
+            const usedTags = tags(value)
+            if (!reference) reference = { file, placeholders: used, tags: usedTags }
+            else {
+                if (used !== reference.placeholders) {
+                    problems.push(`${file}: "${key}" has placeholders [${used}], ${reference.file} has [${reference.placeholders}]`)
+                }
+                if (usedTags !== reference.tags) {
+                    problems.push(`${file}: "${key}" has tags [${usedTags}], ${reference.file} has [${reference.tags}]`)
+                }
             }
         }
     }
@@ -53,23 +65,27 @@ function languageFileProblems(files: Record<string, LanguageFile>): string[] {
 }
 
 describe('the language files', () => {
-    it('hold the same keys, with text in every value and the same {{placeholders}} for each key', () => {
+    it('hold the same keys, with text in every value and the same {{placeholders}} and <tags> for each key', () => {
         expect(Object.keys(en).length).toBeGreaterThan(0)
         expect(languageFileProblems(FILES)).toEqual([])
     })
 
-    it('the check fails, naming the file and the key, for a missing key, an empty value or different placeholders', () => {
+    it('the check fails, naming the file and the key, for a missing key, an empty value, different placeholders or different tags', () => {
         const copy = Object.fromEntries(Object.entries(FILES).map(([file, data]) => [file, { ...data }]))
         delete copy['sk.json'].app_name
         copy['ja.json'].sync_failed_toast = ''
         for (const data of Object.values(copy)) data.test_greeting = 'Hello {{name}}, {{count}} teas'
         copy['zh.json'].test_greeting = 'Hello {{user}}, {{count}} teas'
         copy['ko.json'].test_nested = { not: 'flat' }
+        for (const data of Object.values(copy)) data.test_link = 'Read the <a>terms</a>.'
+        copy['ja.json'].test_link = '<a>規約</a>を読む。'
+        copy['ko.json'].test_link = '약관을 읽으세요.'
 
         expect(languageFileProblems(copy)).toEqual([
             'sk.json: missing key "app_name"',
             'ja.json: "sync_failed_toast" is empty',
             'zh.json: "test_greeting" has placeholders [{{count}} {{user}}], en.json has [{{count}} {{name}}]',
+            'ko.json: "test_link" has tags [], en.json has [<a> </a>]',
             'en.json: missing key "test_nested"',
             'sk.json: missing key "test_nested"',
             'ja.json: missing key "test_nested"',

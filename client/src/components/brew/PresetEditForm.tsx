@@ -32,10 +32,10 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
-        if (!editName.trim()) return alert('Name required')
+        if (!editName.trim()) return alert(t('preset_alert_name'))
         if (!editInfusionsAmount || editInfusionsAmount < 1)
-            return alert('Infusions amount must be ≥ 1')
-        if (!editInfusionTimes.trim()) return alert('Set infusion times')
+            return alert(t('preset_alert_infusions_amount'))
+        if (!editInfusionTimes.trim()) return alert(t('preset_alert_set_times'))
 
         const timesArr = editInfusionTimes
             .split(',')
@@ -43,7 +43,7 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
             .filter(n => !isNaN(n))
 
         if (timesArr.length !== editInfusionsAmount)
-            return alert('Number of times must match infusion amount')
+            return alert(t('preset_alert_times_count'))
 
         let teaType = editTeaType
         if (editTeaId) {

@@ -19,10 +19,10 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
 
     const handleAddPreset = (e: React.FormEvent) => {
         e.preventDefault()
-        if (!presetName.trim()) return alert('Name required')
+        if (!presetName.trim()) return alert(t('preset_alert_name'))
         if (!presetInfusionsAmount || presetInfusionsAmount < 1)
-            return alert('Infusions amount must be ≥ 1')
-        if (!presetInfusionTimes.trim()) return alert('Set infusion times')
+            return alert(t('preset_alert_infusions_amount'))
+        if (!presetInfusionTimes.trim()) return alert(t('preset_alert_set_times'))
 
         const timesArr = presetInfusionTimes
             .split(',')
@@ -30,7 +30,7 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
             .filter(n => !isNaN(n))
 
         if (timesArr.length !== presetInfusionsAmount)
-            return alert('Number of times must match infusion amount')
+            return alert(t('preset_alert_times_count'))
 
         let teaType = presetTeaType
         const teaId = presetTeaId
@@ -58,7 +58,7 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
     return (
         <div>
             <h2>{t('brews_form_new_preset')}</h2>
-            <div className="brew-main-actions">
+            <form className="brew-main-actions" onSubmit={handleAddPreset}>
                 <label>
                     <span className="basic-label"><span className="req">* </span>{t('brews_form_pname_label')}:</span>
                     <input
@@ -76,7 +76,6 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
                             value={presetTeaId}
                             onChange={e => setPresetTeaId(e.target.value)}
                             style={{ width: '100%' }}
-                            required
                         >
                             <option value="">-</option>
                             {teas.map(tea => (
@@ -131,11 +130,11 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
                     />
                 </label>
                 <div className="brew-actions">
-                    <button className="btn btn-quick" onClick={handleAddPreset}>
+                    <button className="btn btn-quick" type="submit">
                         <i className="bxr bx-plus" /> {t('brews_form_add_preset')}
                     </button>
                 </div>
-            </div>
+            </form>
         </div>
     )
 }

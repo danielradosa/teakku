@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { fakeSupabase as server, type SignCall } from '@/__tests__/support/fakeSupabase'
 import TeaList from '@/components/tea/TeaList'
 import type { Tea } from '@/types/Tea'
+import { ADDED_ORDER_EXPECTED, ADDED_ORDER_RECORDS, orderings } from '@/__tests__/support/addedOrder'
 
 vi.mock('@/utils/supa', async () => ({
     default: (await import('@/__tests__/support/fakeSupabase')).fakeSupabase.client,
@@ -98,5 +99,35 @@ describe('TeaList photos', () => {
 
         expect(server.signCalls).toHaveLength(1)
         expect(screen.getByAltText('Uploaded')).toHaveAttribute('src', expect.stringContaining(photoPath))
+    })
+})
+
+describe('TeaList order', () => {
+    function datedTeas(): Tea[] {
+        return ADDED_ORDER_RECORDS.map(({ id, dateAdded, updated_at }) => ({
+            id,
+            name: `Tea ${id}`,
+            type: 'green',
+            inventory: '',
+            ...(dateAdded === undefined ? {} : { dateAdded }),
+            updated_at,
+            deleted_at: null,
+        }))
+    }
+
+    it('shows dated and undated teas in one order, newest added first, whatever order they came in', () => {
+        const seen = new Map<string, string[]>()
+        for (const ordering of orderings(datedTeas())) {
+            const { unmount } = render(<TeaList teas={ordering} deleteTea={() => {}} onEdit={() => {}} />)
+            seen.set(
+                ordering.map(tea => tea.id).join(','),
+                screen.getAllByText(/^Tea /).map(el => el.textContent!.replace('Tea ', ''))
+            )
+            unmount()
+        }
+
+        for (const [input, shown] of seen) {
+            expect({ input, shown }).toEqual({ input, shown: ADDED_ORDER_EXPECTED })
+        }
     })
 })

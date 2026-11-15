@@ -147,6 +147,17 @@
         justify-content: space-between;
     }
 
+    /* The heading's only child is now its toggle button: the title and the
+       show/hide label are spread across the button, as they were across the heading. */
+    .tea-filters h2 .heading-toggle,
+    .brew-filters h2 .heading-toggle,
+    .journal-filters h2 .heading-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+
     .tea-list .tea-item,
     .journal-list .journal-item,
     .brew-list .brew-item.preset {
