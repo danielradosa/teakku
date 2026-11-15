@@ -15,6 +15,7 @@
     "sidebar_connection_lost": "Connection lost",
     "sidebar_connection_back": "Back online",
     "sync_failed_toast": "Sync failed — your changes are saved locally and will retry.",
+    "local_save_failed_toast": "Couldn't save on this device — its storage is full or turned off. Stay online until your changes sync, or a reload loses them.",
     "tea_form_image_too_big": "Image is too large (max 8 MB).",
     "tea_form_image_bad_type": "Only image files are allowed.",
     "dash_ai_profile_title": "About your collection",

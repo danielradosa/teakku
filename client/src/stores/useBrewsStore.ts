@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { storage } from '@/helpers/storage'
+import { readRecords, saveRecords, onRecordsChangedElsewhere } from '@/helpers/localRecords'
 import { v4 as uuid } from 'uuid'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { syncData } from '@/helpers/sync'
@@ -43,9 +43,14 @@ interface BrewsState {
     visiblePresets: () => Preset[]
 }
 
+// What a sync would repair is repaired as the list is loaded; nothing is written
+// back. Brews have no repair.
+const loadBrews = () => readRecords<Brew>('brews')
+const loadPresets = () => readRecords<Preset>('presets').map(toPresetRecord)
+
 export const useBrewsStore = create<BrewsState>((set, get) => ({
-    brews: storage.get<Brew[]>('brews') || [],
-    presets: storage.get<Preset[]>('presets') || [],
+    brews: loadBrews(),
+    presets: loadPresets(),
     lastSync: null,
 
     addBrew: (b) => {
@@ -65,7 +70,7 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
         }
 
         const updated = [...get().brews, newBrew]
-        storage.set('brews', updated)
+        saveRecords('brews', updated)
         set({ brews: updated })
 
         if (navigator.onLine) get().syncBrews()
@@ -77,7 +82,7 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
         const updated = get().brews.map(b =>
             b.id === id ? { ...b, ...updates, updated_at: now } : b
         )
-        storage.set('brews', updated)
+        saveRecords('brews', updated)
         set({ brews: updated })
 
         if (navigator.onLine) get().syncBrews()
@@ -88,7 +93,7 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
         const updated = get().brews.map(b =>
             b.id === id ? { ...b, deleted_at: now, updated_at: now } : b
         )
-        storage.set('brews', updated)
+        saveRecords('brews', updated)
         set({ brews: updated })
 
         if (navigator.onLine) get().syncBrews()
@@ -108,7 +113,7 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
             return b
         })
 
-        storage.set('brews', updated)
+        saveRecords('brews', updated)
         set({ brews: updated })
         if (navigator.onLine) get().syncBrews()
     },
@@ -130,7 +135,7 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
         })
 
         const updated = [...get().presets, newPreset]
-        storage.set('presets', updated)
+        saveRecords('presets', updated)
         set({ presets: updated })
 
         if (navigator.onLine) get().syncPresets()
@@ -149,7 +154,7 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
             p.id === id ? toPresetRecord({ ...p, ...fixedUpdates, updated_at: now }) : p
         )
 
-        storage.set('presets', updated)
+        saveRecords('presets', updated)
         set({ presets: updated })
 
         if (navigator.onLine) get().syncPresets()
@@ -160,7 +165,7 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
         const updated = get().presets.map(p =>
             p.id === id ? { ...p, deleted_at: now, updated_at: now } : p
         )
-        storage.set('presets', updated)
+        saveRecords('presets', updated)
         set({ presets: updated })
 
         if (navigator.onLine) get().syncPresets()
@@ -253,3 +258,7 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
     visibleBrews: () => get().brews.filter(b => !b.deleted_at),
     visiblePresets: () => get().presets.filter(p => !p.deleted_at),
 }))
+
+// Another tab saved the brews or presets (or cleared localStorage): this tab's lists follow.
+onRecordsChangedElsewhere('brews', () => useBrewsStore.setState({ brews: loadBrews() }))
+onRecordsChangedElsewhere('presets', () => useBrewsStore.setState({ presets: loadPresets() }))

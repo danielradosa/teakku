@@ -3,7 +3,7 @@ import { fakeSupabase as server, type Row } from '@/__tests__/support/fakeSupaba
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useSyncStore } from '@/stores/useSyncStore'
 import { useBrewsStore } from '@/stores/useBrewsStore'
-import type { Preset } from '@/types/Brew'
+import type { Brew, Preset } from '@/types/Brew'
 
 vi.mock('@/utils/supa', async () => ({
     default: (await import('@/__tests__/support/fakeSupabase')).fakeSupabase.client,
@@ -148,5 +148,66 @@ describe("useBrewsStore.updatePreset: the preset's tea link", () => {
         await syncsDone()
         expect(server.row('presets', 'p-linked')).toMatchObject({ teaId: null, teaType: 'green' })
         expect(storedPresets()[0]).toMatchObject({ teaId: null, teaType: 'green' })
+    })
+})
+
+describe('useBrewsStore: presets loaded at start (A4)', () => {
+    it('are repaired in memory (whole-second infusion times) while localStorage keeps the stored text', async () => {
+        const raw = preset('p-half', { infusionTimes: [10, 12.5, 20] })
+        const text = JSON.stringify([raw])
+        localStorage.setItem('presets', text)
+        const setItem = vi.spyOn(Object.getPrototypeOf(localStorage) as Storage, 'setItem')
+
+        vi.resetModules()
+        const { useBrewsStore: loaded } = await import('@/stores/useBrewsStore')
+
+        expect(loaded.getState().presets).toEqual([{ ...raw, infusionTimes: [10, 13, 20], updated_at: T0 }])
+        expect(localStorage.getItem('presets')).toBe(text)
+        expect(setItem).not.toHaveBeenCalled()
+    })
+})
+
+describe('useBrewsStore: the app open in another tab (A3)', () => {
+    function otherTabSaves(key: string, value: unknown[]) {
+        const text = JSON.stringify(value)
+        localStorage.setItem(key, text)
+        window.dispatchEvent(new StorageEvent('storage', { key, newValue: text }))
+    }
+
+    function brew(id: string): Brew {
+        return { id, user_id: USER, teaId: 'tea-1', startedAt: T0, infusions: [], created_at: T0, updated_at: T0, deleted_at: null }
+    }
+
+    it("a brew and a preset the other tab saved are in this tab's lists and still there after this tab's next saves", () => {
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
+        localStorage.setItem('brews', JSON.stringify([brew('b-mine')]))
+        localStorage.setItem('presets', JSON.stringify([preset('p-mine')]))
+        useBrewsStore.setState({ brews: [brew('b-mine')], presets: [preset('p-mine')] })
+
+        otherTabSaves('brews', [brew('b-mine'), brew('b-theirs')])
+        otherTabSaves('presets', [preset('p-mine'), preset('p-theirs', { infusionTimes: [10, 12.5] })])
+
+        expect(useBrewsStore.getState().brews.map(b => b.id)).toEqual(['b-mine', 'b-theirs'])
+        expect(useBrewsStore.getState().presets.map(p => [p.id, p.infusionTimes])).toEqual([['p-mine', [10, 15, 20]], ['p-theirs', [10, 13]]])
+
+        useBrewsStore.getState().addInfusion('b-mine', { actualTime: 30 })
+        useBrewsStore.getState().updatePreset('p-mine', { name: 'Renamed here' })
+        expect((JSON.parse(localStorage.getItem('brews')!) as Brew[]).map(b => b.id)).toEqual(['b-mine', 'b-theirs'])
+        expect(storedPresets().map(p => [p.id, p.name])).toEqual([['p-mine', 'Renamed here'], ['p-theirs', 'Preset p-theirs']])
+    })
+
+    it('a cleared localStorage or a removed key empties the list', () => {
+        localStorage.setItem('brews', JSON.stringify([brew('b-1')]))
+        localStorage.setItem('presets', JSON.stringify([preset('p-1')]))
+        useBrewsStore.setState({ brews: [brew('b-1')], presets: [preset('p-1')] })
+
+        localStorage.removeItem('presets')
+        window.dispatchEvent(new StorageEvent('storage', { key: 'presets', newValue: null }))
+        expect(useBrewsStore.getState().presets).toEqual([])
+        expect(useBrewsStore.getState().brews.map(b => b.id)).toEqual(['b-1'])
+
+        localStorage.clear()
+        window.dispatchEvent(new StorageEvent('storage', { key: null }))
+        expect(useBrewsStore.getState().brews).toEqual([])
     })
 })

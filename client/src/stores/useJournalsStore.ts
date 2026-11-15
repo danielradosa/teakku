@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { storage } from '@/helpers/storage'
+import { readRecords, saveRecords, onRecordsChangedElsewhere } from '@/helpers/localRecords'
 import { v4 as uuid } from 'uuid'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { syncData } from '@/helpers/sync'
@@ -22,8 +22,11 @@ interface JournalsState {
     journalsRealtimeUnsub?: () => void
 }
 
+// What a sync would repair is repaired as the list is loaded; nothing is written back.
+const loadJournals = () => readRecords<Journal>('journals').map(toJournalRecord)
+
 export const useJournalsStore = create<JournalsState>((set, get) => ({
-    journals: storage.get<Journal[]>('journals') || [],
+    journals: loadJournals(),
     lastSync: null,
 
     addJournal: (j) => {
@@ -41,7 +44,7 @@ export const useJournalsStore = create<JournalsState>((set, get) => ({
         })
 
         const updated = [...get().journals, newJournal]
-        storage.set('journals', updated)
+        saveRecords('journals', updated)
         set({ journals: updated })
 
         if (navigator.onLine) get().syncJournals()
@@ -54,7 +57,7 @@ export const useJournalsStore = create<JournalsState>((set, get) => ({
         const updated = get().journals.map(j =>
             j.id === id ? toJournalRecord({ ...toJournalRecord(j), ...updates, updated_at: now }) : j
         )
-        storage.set('journals', updated)
+        saveRecords('journals', updated)
         set({ journals: updated })
 
         if (navigator.onLine) get().syncJournals()
@@ -65,7 +68,7 @@ export const useJournalsStore = create<JournalsState>((set, get) => ({
         const updated = get().journals.map(j =>
             j.id === id ? { ...j, deleted_at: now, updated_at: now } : j
         )
-        storage.set('journals', updated)
+        saveRecords('journals', updated)
         set({ journals: updated })
 
         if (navigator.onLine) get().syncJournals()
@@ -109,3 +112,6 @@ export const useJournalsStore = create<JournalsState>((set, get) => ({
 
     visibleJournals: () => get().journals.filter(j => !j.deleted_at),
 }))
+
+// Another tab saved the journals (or cleared localStorage): this tab's list follows.
+onRecordsChangedElsewhere('journals', () => useJournalsStore.setState({ journals: loadJournals() }))

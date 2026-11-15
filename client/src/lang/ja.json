@@ -15,6 +15,7 @@
   "sidebar_connection_lost": "接続が失われました",
   "sidebar_connection_back": "オンラインに戻りました",
   "sync_failed_toast": "同期に失敗しました — 変更はローカルに保存され、後で再試行します。",
+  "local_save_failed_toast": "この端末に保存できませんでした — ストレージがいっぱいか、無効になっています。変更が同期されるまでオンラインのままにしてください。同期前に再読み込みすると失われます。",
   "tea_form_image_too_big": "画像が大きすぎます（最大 8 MB）。",
   "tea_form_image_bad_type": "画像ファイルのみ使用できます。",
   "dash_ai_profile_title": "あなたのコレクションについて",

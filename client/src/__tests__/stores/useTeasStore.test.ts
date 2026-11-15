@@ -227,3 +227,41 @@ describe('useTeasStore: the date a tea was added (dateAdded)', () => {
         expect(server.row('teas', 'tea-undated')).toMatchObject({ name: 'Renamed', dateAdded: T0, updated_at: DAY3 })
     })
 })
+
+describe('useTeasStore: teas loaded at start (A4)', () => {
+    it('are repaired in memory (a missing dateAdded from updated_at) while localStorage keeps the stored text', async () => {
+        const raw = tea({ id: 'tea-undated', image_path: null, updated_at: T0 })
+        const text = JSON.stringify([raw])
+        localStorage.setItem('teas', text)
+        const setItem = vi.spyOn(Object.getPrototypeOf(localStorage) as Storage, 'setItem')
+
+        vi.resetModules()
+        const { useTeasStore: loaded } = await import('@/stores/useTeasStore')
+
+        expect(loaded.getState().teas).toEqual([{ ...raw, dateAdded: T0, updated_at: T0 }])
+        expect(localStorage.getItem('teas')).toBe(text)
+        expect(setItem).not.toHaveBeenCalled()
+    })
+})
+
+describe('useTeasStore: the app open in another tab (A3)', () => {
+    it("a tea the other tab saved is in this tab's list and still there after this tab's next save; a cleared key empties the list", () => {
+        vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+        const mine = tea({ id: 'tea-mine', image_path: null, dateAdded: T0 })
+        localStorage.setItem('teas', JSON.stringify([mine]))
+        useTeasStore.setState({ teas: [mine] })
+        const theirs = tea({ id: 'tea-theirs', image_path: null, dateAdded: DAY1, updated_at: DAY1 })
+
+        const text = JSON.stringify([mine, theirs])
+        localStorage.setItem('teas', text)
+        window.dispatchEvent(new StorageEvent('storage', { key: 'teas', newValue: text }))
+        expect(useTeasStore.getState().teas).toEqual([mine, theirs])
+
+        useTeasStore.getState().updateTea('tea-mine', { name: 'Renamed here' })
+        expect(storedTeas().map(t => [t.id, t.name])).toEqual([['tea-mine', 'Renamed here'], ['tea-theirs', theirs.name]])
+
+        localStorage.clear()
+        window.dispatchEvent(new StorageEvent('storage', { key: null }))
+        expect(useTeasStore.getState().teas).toEqual([])
+    })
+})

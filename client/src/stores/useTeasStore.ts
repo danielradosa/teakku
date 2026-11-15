@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { storage } from '@/helpers/storage'
+import { readRecords, saveRecords, onRecordsChangedElsewhere } from '@/helpers/localRecords'
 import { v4 as uuid } from 'uuid'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { syncData } from '@/helpers/sync'
@@ -29,8 +29,11 @@ interface TeasState {
     teasRealtimeUnsub?: () => void
 }
 
+// What a sync would repair is repaired as the list is loaded; nothing is written back.
+const loadTeas = () => readRecords<Tea>('teas').map(toTeaRecord)
+
 export const useTeasStore = create<TeasState>((set, get) => ({
-    teas: storage.get<Tea[]>('teas') || [],
+    teas: loadTeas(),
     lastSync: null,
 
     addTea: (tea) => {
@@ -48,7 +51,7 @@ export const useTeasStore = create<TeasState>((set, get) => ({
         }
 
         const updated = [...get().teas, newTea]
-        storage.set('teas', updated)
+        saveRecords('teas', updated)
         set({ teas: updated })
 
         if (navigator.onLine) get().syncTeas()
@@ -64,7 +67,7 @@ export const useTeasStore = create<TeasState>((set, get) => ({
         const updated = get().teas.map(t =>
             t.id === id ? { ...toTeaRecord(t), ...updates, updated_at: now } : t
         )
-        storage.set('teas', updated)
+        saveRecords('teas', updated)
         set({ teas: updated })
 
         const nextPath = updated.find(t => t.id === id)?.image_path
@@ -98,7 +101,7 @@ export const useTeasStore = create<TeasState>((set, get) => ({
         const updated = get().teas.map(t =>
             t.id === id ? { ...t, deleted_at: now, updated_at: now } : t
         )
-        storage.set('teas', updated)
+        saveRecords('teas', updated)
         set({ teas: updated })
 
         if (navigator.onLine) get().syncTeas()
@@ -141,3 +144,6 @@ export const useTeasStore = create<TeasState>((set, get) => ({
 
     visibleTeas: () => get().teas.filter(t => !t.deleted_at),
 }))
+
+// Another tab saved the teas (or cleared localStorage): this tab's list follows.
+onRecordsChangedElsewhere('teas', () => useTeasStore.setState({ teas: loadTeas() }))

@@ -81,6 +81,29 @@ describe('useBrewSessionStore', () => {
         setTimeoutSpy.mockRestore()
     })
 
+    it('a session this device could not store still runs and records its infusion (A5)', async () => {
+        const { useBrewSessionStore, useBrewsStore } = await loadStores()
+        const brewId = useBrewsStore.getState().addBrew({ teaId: 'tea-1' }) as string
+        const proto = Object.getPrototypeOf(localStorage) as Storage
+        const setItem = proto.setItem
+        const refused = vi.spyOn(proto, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
+            if (key === SESSION_KEY) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+            setItem.call(this, key, value)
+        })
+        try {
+            useBrewSessionStore.getState().startSession(brewId, null)
+            useBrewSessionStore.getState().startRun(60)
+            expect(useBrewSessionStore.getState().session?.run).toEqual({ startedAt: START, endsAt: START + 60_000 })
+            expect(localStorage.getItem(SESSION_KEY)).toBeNull()
+
+            expect(useBrewSessionStore.getState().finishRun(START + 61_000)).toEqual({ actualTime: 60, completed: true })
+            expect(useBrewsStore.getState().brews[0].infusions).toEqual([{ number: 1, actualTime: 60 }])
+            expect(useBrewSessionStore.getState().session?.run).toBeNull()
+        } finally {
+            refused.mockRestore()
+        }
+    })
+
     it('ignores a stored value that is not a session', async () => {
         localStorage.setItem(SESSION_KEY, JSON.stringify({ brewId: 'brew-1', run: { startedAt: 'yesterday' } }))
 

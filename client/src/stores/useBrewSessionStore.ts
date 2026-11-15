@@ -70,9 +70,14 @@ function readSession(): BrewSession | null {
     return isBrewSession(stored) ? stored : null
 }
 
+// False while localStorage holds an older session than this tab because it
+// refused the last save (full or disabled): this tab's session is then the one
+// that counts, and a finished run is not checked against the stored one.
+let sessionStored = true
+
 export const useBrewSessionStore = create<BrewSessionState>((set, get) => {
     const save = (session: BrewSession) => {
-        storage.set(BREW_SESSION_KEY, session)
+        sessionStored = storage.set(BREW_SESSION_KEY, session)
         set({ session })
     }
 
@@ -102,8 +107,9 @@ export const useBrewSessionStore = create<BrewSessionState>((set, get) => {
             if (!session || !run) return null
             // Another tab may have finished or replaced this run already. The
             // stored session decides: a run it no longer holds is not recorded
-            // again, and this tab takes the stored session instead.
-            const stored = readSession()
+            // again, and this tab takes the stored session instead. Not when
+            // this tab's own save was refused: the stored session is then older.
+            const stored = sessionStored ? readSession() : session
             if (stored?.brewId !== session.brewId || stored.run?.startedAt !== run.startedAt) {
                 set({ session: stored })
                 return null
@@ -119,6 +125,7 @@ export const useBrewSessionStore = create<BrewSessionState>((set, get) => {
 
         clearSession: () => {
             storage.remove(BREW_SESSION_KEY)
+            sessionStored = true
             set({ session: null })
         },
     }
@@ -133,7 +140,9 @@ useAuthStore.subscribe(({ user }) => {
 
 // Another tab's change to the session reaches this one.
 window.addEventListener('storage', (event) => {
-    if (event.key === BREW_SESSION_KEY || event.key === null) useBrewSessionStore.setState({ session: readSession() })
+    if (event.key !== BREW_SESSION_KEY && event.key !== null) return
+    sessionStored = true
+    useBrewSessionStore.setState({ session: readSession() })
 })
 
 // A countdown is completed when its end passes, whether or not the timer is on

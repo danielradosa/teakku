@@ -15,6 +15,7 @@
     "sidebar_connection_lost": "Pripojenie zlyhalo",
     "sidebar_connection_back": "Späť online",
     "sync_failed_toast": "Synchronizácia zlyhala — zmeny sú uložené lokálne a skúsi to znova.",
+    "local_save_failed_toast": "Na tomto zariadení sa nepodarilo uložiť zmeny — úložisko je plné alebo vypnuté. Zostaň online, kým sa zmeny nesynchronizujú, inak ich obnovenie stránky zmaže.",
     "tea_form_image_too_big": "Obrázok je príliš veľký (max 8 MB).",
     "tea_form_image_bad_type": "Povolené sú iba obrázky.",
     "dash_ai_profile_title": "O tvojej zbierke",

@@ -5,6 +5,8 @@ import { useSyncStore } from '@/stores/useSyncStore'
 import { useTeasStore } from '@/stores/useTeasStore'
 import { useJournalsStore } from '@/stores/useJournalsStore'
 import { useBrewsStore } from '@/stores/useBrewsStore'
+import { syncData } from '@/helpers/sync'
+import { toJournalRecord } from '@/helpers/records'
 import type { Tea } from '@/types/Tea'
 import type { Journal } from '@/types/Journal'
 
@@ -251,8 +253,7 @@ describe("sync: another account's records left in this browser (F5)", () => {
     }
 
     it('never sends them, as upsert or tombstone, keeps them in localStorage exactly as stored, and does not fail the sync', async () => {
-        server.authUid = USER // the owner-only policies, as USER
-
+        // The fake applies the owner-only policies as the signed-in USER.
         const theirsSynced = journal('a-synced', { dateAdded: T0 })
         // Never reached the server; the repair would make it valid ('' brew, fractional rating, no dateAdded).
         const theirsUnsent = journal('a-unsent', { brew_preset_id: '', rating: 3.5 })
@@ -287,5 +288,184 @@ describe("sync: another account's records left in this browser (F5)", () => {
         // The journal list shows them as before.
         expect(useJournalsStore.getState().visibleJournals().map(j => j.id).sort())
             .toEqual(['a-synced', 'a-unsent', 'mine', 'untagged'])
+    })
+})
+
+describe('sync: a change saved while the pull is in flight (A2)', () => {
+    function journal(id: string, overrides: Partial<Journal> = {}): Journal {
+        return { id, user_id: USER, teaId: 'tea-1', brew_preset_id: null, title: id, rating: 4, content: 'notes', images: [], dateAdded: T0, updated_at: T0, deleted_at: null, ...overrides }
+    }
+
+    function localJournals(journals: Journal[]) {
+        localStorage.setItem('journals', JSON.stringify(journals))
+        useJournalsStore.setState({ journals: JSON.parse(JSON.stringify(journals)) })
+    }
+
+    function storedJournals(): Journal[] {
+        return JSON.parse(localStorage.getItem('journals') ?? '[]')
+    }
+
+    function byId(journals: Journal[] | null | undefined, id: string) {
+        return journals?.find(j => j.id === id)
+    }
+
+    /** Runs `change` once, while the server answers the first read of the journals table. */
+    function duringPull(change: () => void) {
+        let done = false
+        server.failRead = table => {
+            if (table === 'journals' && !done) {
+                done = true
+                change()
+            }
+            return null
+        }
+    }
+
+    /** Runs `change` with the device offline, so it starts no sync of its own. */
+    function offline(change: () => void) {
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
+        try {
+            change()
+        } finally {
+            Reflect.deleteProperty(navigator, 'onLine')
+        }
+    }
+
+    const sync = () => syncData<Journal>('journals', 'journals', toJournalRecord)
+
+    it('an add made meanwhile stays in localStorage and in the returned records, is no failure of this sync, and the next sync sends it', async () => {
+        const kept = journal('j-1')
+        server.seed('journals', [kept] as unknown as Row[])
+        localJournals([kept])
+        duringPull(() => offline(() => useJournalsStore.getState().addJournal({ teaId: 'tea-1', brew_preset_id: null, title: 'Added meanwhile', rating: 5, content: 'x', images: [] })))
+
+        const { records, ok } = await sync()
+
+        const added = useJournalsStore.getState().journals.find(j => j.title === 'Added meanwhile')!
+        expect(ok).toBe(true)
+        expect(useSyncStore.getState().justSynced).toBe(true)
+        expect(byId(records, added.id)).toEqual(added)
+        expect(byId(storedJournals(), added.id)).toEqual(added)
+        expect(byId(storedJournals(), 'j-1')).toEqual(kept)
+        // This sync did not know of it, so it did not send it.
+        expect(server.row('journals', added.id)).toBeUndefined()
+
+        expect(await useJournalsStore.getState().syncJournals()).toBe(true)
+        expect(server.row('journals', added.id)).toMatchObject({ title: 'Added meanwhile', updated_at: added.updated_at })
+    })
+
+    it('an edit made meanwhile keeps its newer version; the rows this sync pulled and repaired are written as well', async () => {
+        const edited = journal('j-edit')
+        // Stored by an older version in a shape the server refuses, never sent.
+        const broken = journal('j-repair', { brew_preset_id: '' })
+        // Only on the server: written on another device.
+        const pulled = journal('j-pulled', { updated_at: T1 })
+        server.seed('journals', [edited, pulled] as unknown as Row[])
+        localJournals([edited, broken])
+        duringPull(() => offline(() => useJournalsStore.getState().updateJournal('j-edit', { title: 'Edited meanwhile' })))
+
+        const { records, ok } = await sync()
+
+        const mine = byId(storedJournals(), 'j-edit')!
+        expect(ok).toBe(true)
+        expect(mine).toMatchObject({ title: 'Edited meanwhile' })
+        expect(new Date(mine.updated_at).getTime()).toBeGreaterThan(new Date(T0).getTime())
+        expect(byId(records, 'j-edit')).toEqual(mine)
+        expect(byId(storedJournals(), 'j-pulled')).toEqual(pulled)
+        expect(byId(records, 'j-pulled')).toEqual(pulled)
+        expect(byId(storedJournals(), 'j-repair')).toEqual({ ...broken, brew_preset_id: null })
+        expect(server.row('journals', 'j-repair')).toMatchObject({ brew_preset_id: null })
+        expect(server.row('journals', 'j-edit')?.title).toBe('j-edit')
+
+        expect(await useJournalsStore.getState().syncJournals()).toBe(true)
+        expect(server.row('journals', 'j-edit')).toMatchObject({ title: 'Edited meanwhile', updated_at: mine.updated_at })
+    })
+
+    it('a delete made meanwhile keeps its tombstone, and the next sync sends it', async () => {
+        const doomed = journal('j-del')
+        server.seed('journals', [doomed] as unknown as Row[])
+        localJournals([doomed])
+        duringPull(() => offline(() => useJournalsStore.getState().deleteJournal('j-del')))
+
+        const { records, ok } = await sync()
+
+        const [tombstone] = storedJournals()
+        expect(ok).toBe(true)
+        expect(storedJournals()).toEqual([{ ...doomed, deleted_at: expect.any(String), updated_at: expect.any(String) }])
+        expect(records).toEqual([tombstone])
+        expect(server.row('journals', 'j-del')?.deleted_at).toBeNull()
+
+        expect(await useJournalsStore.getState().syncJournals()).toBe(true)
+        expect(server.row('journals', 'j-del')).toMatchObject({ deleted_at: tombstone.deleted_at })
+        expect(storedJournals()).toEqual([])
+        expect(useJournalsStore.getState().visibleJournals()).toEqual([])
+    })
+
+    it("with the change's own sync running alongside, both succeed and the add is kept and sent", async () => {
+        const kept = journal('j-1')
+        server.seed('journals', [kept] as unknown as Row[])
+        localJournals([kept])
+        duringPull(() => useJournalsStore.getState().addJournal({ teaId: 'tea-1', brew_preset_id: null, title: 'Added meanwhile', rating: 5, content: 'x', images: [] }))
+
+        const first = await useJournalsStore.getState().syncJournals()
+        const added = storedJournals().find(j => j.title === 'Added meanwhile')
+
+        expect(first).toBe(true)
+        expect(added).toBeDefined()
+        expect(byId(useJournalsStore.getState().journals, added!.id)).toEqual(added)
+
+        await vi.waitFor(() => expect(useSyncStore.getState().activeSyncs).toBe(0))
+        expect(server.row('journals', added!.id)).toMatchObject({ title: 'Added meanwhile' })
+        expect(storedJournals().map(j => j.id).sort()).toEqual([added!.id, 'j-1'].sort())
+        expect(useJournalsStore.getState().journals.map(j => j.id).sort()).toEqual([added!.id, 'j-1'].sort())
+        expect(useSyncStore.getState().justSynced).toBe(true)
+    })
+
+    it('a delete made online meanwhile, of a record this sync is sending for the first time, is kept until a later sync sends it', async () => {
+        // Written on this device and never sent: this sync uploads it.
+        const fresh = journal('j-new')
+        localJournals([fresh])
+        duringPull(() => useJournalsStore.getState().deleteJournal('j-new'))
+
+        // The delete's own sync pulls before this sync's upload lands, so the server has
+        // no such row yet: the deletion is not settled but kept, and neither sync failed.
+        expect(await useJournalsStore.getState().syncJournals()).toBe(true)
+        await vi.waitFor(() => expect(useSyncStore.getState().activeSyncs).toBe(0))
+        expect(useSyncStore.getState().justSynced).toBe(true)
+
+        expect(server.row('journals', 'j-new')?.deleted_at).toBeNull()
+        const [tombstone] = storedJournals()
+        expect(storedJournals()).toEqual([{ ...fresh, deleted_at: expect.any(String), updated_at: expect.any(String) }])
+        expect(useJournalsStore.getState().visibleJournals()).toEqual([])
+
+        // The next sync sends it and does not bring the journal back.
+        expect(await useJournalsStore.getState().syncJournals()).toBe(true)
+        expect(server.row('journals', 'j-new')).toMatchObject({ deleted_at: tombstone.deleted_at })
+        expect(storedJournals()).toEqual([])
+        expect(useJournalsStore.getState().visibleJournals()).toEqual([])
+    })
+
+    it('does not bring back a record that another sync settled and dropped from localStorage meanwhile', async () => {
+        server.maxRows = 1
+        const a = journal('j-a')
+        const b = journal('j-b')
+        server.seed('journals', [a, b] as unknown as Row[])
+        localJournals([a, b])
+        // After this sync has read both rows live: b is deleted on this device, and
+        // another sync sends the tombstone and drops it from localStorage as settled.
+        let reads = 0
+        server.failRead = table => {
+            if (table === 'journals' && ++reads === 3) {
+                server.seed('journals', [a, { ...b, deleted_at: T1, updated_at: T1 }] as unknown as Row[])
+                localStorage.setItem('journals', JSON.stringify([a]))
+            }
+            return null
+        }
+
+        const { records, ok } = await sync()
+
+        expect(ok).toBe(true)
+        expect(storedJournals()).toEqual([a])
+        expect(records).toEqual([a])
     })
 })

@@ -213,3 +213,61 @@ describe('useJournalsStore: the date a journal was written (dateAdded)', () => {
         expect(server.row('journals', 'j-undated')).toMatchObject({ title: 'Renamed', dateAdded: T0, updated_at: DAY3 })
     })
 })
+
+describe('useJournalsStore: journals loaded at start (A4)', () => {
+    it('are repaired in memory as a sync repairs them, while localStorage keeps the stored text and no updated_at changes', async () => {
+        // Stored by an older version: no brew as '', a fractional rating, no dateAdded.
+        const raw = journal('j-stored', { brew_preset_id: '', rating: 3.5 })
+        const text = JSON.stringify([raw])
+        localStorage.setItem('journals', text)
+        const setItem = vi.spyOn(Object.getPrototypeOf(localStorage) as Storage, 'setItem')
+
+        // A page load: the store module reads localStorage when it is imported.
+        vi.resetModules()
+        const { useJournalsStore: loaded } = await import('@/stores/useJournalsStore')
+
+        expect(loaded.getState().journals).toEqual([{ ...raw, brew_preset_id: null, rating: 4, dateAdded: T0, updated_at: T0 }])
+        expect(localStorage.getItem('journals')).toBe(text)
+        expect(setItem).not.toHaveBeenCalled()
+    })
+})
+
+describe('useJournalsStore: the app open in another tab (A3)', () => {
+    /** What the browser does in this tab when another tab saves the key. */
+    function otherTabSaves(journals: Journal[]) {
+        const text = JSON.stringify(journals)
+        localStorage.setItem('journals', text)
+        window.dispatchEvent(new StorageEvent('storage', { key: 'journals', newValue: text }))
+    }
+
+    it("a journal the other tab saved is in this tab's list, repaired, and still there after this tab's next save", () => {
+        online(false)
+        const mine = journal('j-mine', { dateAdded: T0 })
+        stored([mine])
+        const theirs = journal('j-theirs', { brew_preset_id: '', dateAdded: T1, updated_at: T1 })
+
+        otherTabSaves([mine, theirs])
+
+        expect(useJournalsStore.getState().journals).toEqual([mine, { ...theirs, brew_preset_id: null }])
+
+        useJournalsStore.getState().updateJournal('j-mine', { title: 'Renamed here' })
+        expect(storedJournals().map(j => [j.id, j.title])).toEqual([['j-mine', 'Renamed here'], ['j-theirs', theirs.title]])
+        expect(useJournalsStore.getState().journals.map(j => j.id)).toEqual(['j-mine', 'j-theirs'])
+    })
+
+    it('a cleared localStorage or a removed key empties the list; a change to another key leaves it alone', () => {
+        stored([journal('j-1')])
+        localStorage.setItem('teas', '[]')
+        window.dispatchEvent(new StorageEvent('storage', { key: 'teas', newValue: '[]' }))
+        expect(useJournalsStore.getState().journals.map(j => j.id)).toEqual(['j-1'])
+
+        localStorage.clear()
+        window.dispatchEvent(new StorageEvent('storage', { key: null }))
+        expect(useJournalsStore.getState().journals).toEqual([])
+
+        stored([journal('j-2')])
+        localStorage.removeItem('journals')
+        window.dispatchEvent(new StorageEvent('storage', { key: 'journals', oldValue: '[]', newValue: null }))
+        expect(useJournalsStore.getState().journals).toEqual([])
+    })
+})
