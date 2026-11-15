@@ -4,7 +4,11 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { getCollection } from 'astro:content';
 
-const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = (await getCollection('blog')).sort((a, b) => {
+  const byDate = b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+  if (byDate !== 0) return byDate;
+  return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
+});
 
 const title = 'Teanote Blog | Tea Journal & Gongfu Timer Guides';
 const description = 'Practical guides on tea tasting notes, gongfu timing, and keeping a mindful tea journal.';

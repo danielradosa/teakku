@@ -87,7 +87,9 @@ const jsonLd = {
             .filter((x) => x.score > 0)
             .sort((a, b) => {
               if (b.score !== a.score) return b.score - a.score;
-              return b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf();
+              const byDate = b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf();
+              if (byDate !== 0) return byDate;
+              return a.post.slug < b.post.slug ? -1 : a.post.slug > b.post.slug ? 1 : 0;
             })
             .slice(0, 4)
             .map(({ post: p }) => (
