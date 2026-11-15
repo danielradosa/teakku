@@ -9,6 +9,7 @@ import { useSyncStore } from '@/stores/useSyncStore'
 import { deleteImage } from '@/helpers/upload'
 import { deleteUnreferencedTeaImages } from '@/helpers/teaImages'
 import { toTeaRecord } from '@/helpers/records'
+import { onSignOut } from '@/helpers/signOut'
 
 interface TeasState {
     teas: Tea[]
@@ -121,7 +122,7 @@ export const useTeasStore = create<TeasState>((set, get) => ({
         const { startSync, finishSync } = useSyncStore.getState()
 
         const unsubscribe = subscribeTable<Tea>('teas', user.id, async (updatedTea) => {
-            startSync()
+            const syncToken = startSync()
             set((state) => {
                 const exists = state.teas.find(t => t.id === updatedTea.id)
                 if (exists) {
@@ -131,7 +132,7 @@ export const useTeasStore = create<TeasState>((set, get) => ({
                 }
             })
             await new Promise(r => setTimeout(r, 1000))
-            finishSync(true)
+            finishSync(true, syncToken)
         })
         set({ teasRealtimeUnsub: unsubscribe })
     },
@@ -147,3 +148,6 @@ export const useTeasStore = create<TeasState>((set, get) => ({
 
 // Another tab saved the teas (or cleared localStorage): this tab's list follows.
 onRecordsChangedElsewhere('teas', () => useTeasStore.setState({ teas: loadTeas() }))
+
+// signOut() empties this tab's teas; a session that ends any other way leaves them.
+onSignOut(() => useTeasStore.setState({ teas: [], lastSync: null }))

@@ -16,14 +16,13 @@ function SyncOnReconnect() {
     // The store swaps in a new user object on every auth event (token refresh
     // included); the sync below only needs to restart when the account changes.
     const userId = useAuthStore((s) => s.user?.id)
-    const [status, setStatus] = useState<'offline' | 'syncing' | 'online' | null>(null)
+    // 'online' says "back online": only after the device came back (an online event).
+    const [status, setStatus] = useState<'offline' | 'online' | null>(null)
 
     useEffect(() => {
         if (!userId) return
 
         const doSync = async () => {
-            setStatus('syncing')
-            setStatus('online')
             try {
                 const results = await Promise.all([
                     syncTeas(),
@@ -47,6 +46,7 @@ function SyncOnReconnect() {
         initAllRealtime()
 
         function handleOnline() {
+            setStatus('online')
             doSync()
         }
 

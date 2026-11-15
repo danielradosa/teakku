@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import supabase from '@/utils/supa'
+import { BREW_SESSION_KEY, LANGUAGE_KEY } from '@/helpers/storageKeys'
+import { resetAfterSignOut } from '@/helpers/signOut'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { User, Session, AuthError } from '@supabase/supabase-js'
 
@@ -84,7 +86,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         await supabase.auth.signOut()
 
         // Clear only app-owned keys; leave unrelated localStorage intact.
-        const appKeys = ['teas', 'brews', 'presets', 'journals', 'theme', 'brewSession']
+        const appKeys = ['teas', 'brews', 'presets', 'journals', 'theme', LANGUAGE_KEY, BREW_SESSION_KEY]
         for (const key of appKeys) localStorage.removeItem(key)
         for (const key of Object.keys(localStorage)) {
             if (key.includes('auth-token') || key.startsWith('sb-')) {
@@ -96,5 +98,9 @@ export const useAuthStore = create<AuthState>((set) => ({
             user: null,
             session: null,
         })
+
+        // And this tab's in-memory copy of the account: its lists, settings and
+        // sync line (helpers/signOut).
+        resetAfterSignOut()
     }
 }))

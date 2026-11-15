@@ -2,7 +2,7 @@ import '@/lang'
 import i18n from 'i18next'
 import toast from 'react-hot-toast'
 import type { User } from '@supabase/supabase-js'
-import { act, render } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { fakeSupabase as server, type Row } from '@/__tests__/support/fakeSupabase'
 import SyncOnReconnect from '@/components/SyncOnReconnect'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -78,6 +78,67 @@ describe('SyncOnReconnect', () => {
         expect(toast.error).toHaveBeenCalledTimes(2)
 
         view.unmount()
+    })
+
+    describe('the connection line', () => {
+        // The sync rounds run on microtasks against the fake server; the 2 s
+        // hide and the 5-minute round are timers the test moves on by hand.
+        async function flush() {
+            for (let i = 0; i < 200; i++) await act(() => Promise.resolve())
+        }
+
+        const backOnline = () => screen.queryByText(/Back online/)
+        // Sync rounds so far: each one pulls the teas from the first page.
+        const rounds = () => server.reads.filter(r => r.table === 'teas' && r.from === 0).length
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+            Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
+        })
+
+        afterEach(() => {
+            vi.useRealTimers()
+            Reflect.deleteProperty(navigator, 'onLine')
+        })
+
+        it('says nothing about coming back online for the first sync and the 5-minute rounds', async () => {
+            const view = render(<SyncOnReconnect />)
+            expect(backOnline()).toBeNull()
+            await flush()
+            expect(rounds()).toBe(1)
+            expect(backOnline()).toBeNull()
+
+            act(() => { vi.advanceTimersByTime(5 * 60 * 1000) })
+            expect(backOnline()).toBeNull()
+            await flush()
+            expect(rounds()).toBe(2)
+            expect(backOnline()).toBeNull()
+
+            view.unmount()
+        })
+
+        it('says "Back online" after the device comes back online, for 2 seconds after that round', async () => {
+            const view = render(<SyncOnReconnect />)
+            await flush()
+            act(() => { vi.advanceTimersByTime(2000) })
+
+            act(() => { window.dispatchEvent(new Event('offline')) })
+            expect(screen.getByText(/Connection lost/)).toBeInTheDocument()
+
+            act(() => { window.dispatchEvent(new Event('online')) })
+            expect(backOnline()).toBeInTheDocument()
+            expect(screen.queryByText(/Connection lost/)).toBeNull()
+            await flush()
+            expect(rounds()).toBe(2)
+            expect(backOnline()).toBeInTheDocument()
+
+            act(() => { vi.advanceTimersByTime(1999) })
+            expect(backOnline()).toBeInTheDocument()
+            act(() => { vi.advanceTimersByTime(1) })
+            expect(backOnline()).toBeNull()
+
+            view.unmount()
+        })
     })
 
     it('shows no toast when every write went through', async () => {

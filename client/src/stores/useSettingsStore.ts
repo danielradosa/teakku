@@ -3,6 +3,7 @@ import supabase from '@/utils/supa'
 import { useAuthStore } from '@/stores/useAuthStore'
 import type { Settings } from '@/types/Settings'
 import { useSyncStore } from '@/stores/useSyncStore'
+import { onSignOut, signOutCount } from '@/helpers/signOut'
 
 interface SettingsState {
     settings: Settings | null
@@ -18,52 +19,72 @@ interface SettingsState {
     settingsRealtimeUnsub?: () => void
 }
 
+// The settings load in flight and the account it is for. Another call for the
+// same account while it runs (SettingsPage opened as the first page while
+// SyncOnReconnect's first sync loads them) shares it instead of asking again.
+let loadInFlight: { userId: string; promise: Promise<void> } | null = null
+
 export const useSettingsStore = create<SettingsState>((set, get) => ({
     settings: null,
     loading: false,
 
-    loadSettings: async () => {
+    loadSettings: () => {
         const { user } = useAuthStore.getState()
-        if (!user) return
+        if (!user) return Promise.resolve()
+        if (loadInFlight?.userId === user.id) return loadInFlight.promise
 
-        set({ loading: true })
+        const load = async () => {
+            set({ loading: true })
+            // A load that a signOut() overtakes leaves the emptied store alone.
+            const signOuts = signOutCount()
 
-        const { data, error } = await supabase
-            .from('settings')
-            .select('*')
-            .eq('user_id', user.id)
-            .maybeSingle()
-
-        if (error) {
-            console.error('Error loading settings:', error)
-            set({ loading: false })
-            return
-        }
-
-        if (!data) {
-            const { data: newData, error: insertError } = await supabase
+            const { data, error } = await supabase
                 .from('settings')
-                .insert({
-                    user_id: user.id,
-                    theme: 'Teanote Default',
-                    ai_enabled: false,
-                    language: 'en'
-                })
-                .select()
-                .single()
+                .select('*')
+                .eq('user_id', user.id)
+                .maybeSingle()
 
-            if (insertError) console.error('Error creating default settings:', insertError)
-            else set({ settings: newData })
-        } else {
-            set({ settings: data })
+            if (signOutCount() !== signOuts) return
+
+            if (error) {
+                console.error('Error loading settings:', error)
+                set({ loading: false })
+                return
+            }
+
+            if (!data) {
+                const { data: newData, error: insertError } = await supabase
+                    .from('settings')
+                    .insert({
+                        user_id: user.id,
+                        theme: 'Teanote Default',
+                        ai_enabled: false,
+                        language: 'en'
+                    })
+                    .select()
+                    .single()
+
+                if (signOutCount() !== signOuts) return
+                if (insertError) console.error('Error creating default settings:', insertError)
+                else set({ settings: newData })
+            } else {
+                set({ settings: data })
+            }
+
+            set({ loading: false })
         }
 
-        set({ loading: false })
+        const promise = load().finally(() => {
+            if (loadInFlight?.promise === promise) loadInFlight = null
+        })
+        loadInFlight = { userId: user.id, promise }
+        return promise
     },
 
     updateSettings: async (updates) => {
         const s = get().settings
         if (!s) return
+        const signOuts = signOutCount()
 
         const { data, error } = await supabase
             .from('settings')
@@ -72,6 +93,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
             .select()
             .single()
 
+        if (signOutCount() !== signOuts) return
         if (error) console.error('Error updating settings:', error)
         else set({ settings: data })
     },
@@ -109,10 +131,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
                 table: 'settings',
                 filter: `user_id=eq.${user.id}`
             }, async (payload: { new: Settings }) => {
-                startSync()
+                const syncToken = startSync()
                 set({ settings: payload.new })
                 await new Promise(r => setTimeout(r, 1000))
-                finishSync(true)
+                finishSync(true, syncToken)
             })
             .subscribe()
 
@@ -123,3 +145,9 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         get().settingsRealtimeUnsub?.()
     }
 }))
+
+// signOut() empties this tab's settings; a session that ends any other way leaves them.
+onSignOut(() => {
+    loadInFlight = null
+    useSettingsStore.setState({ settings: null, loading: false })
+})

@@ -8,6 +8,7 @@ import { useTeasStore } from '@/stores/useTeasStore'
 import { subscribeTable } from '@/helpers/realtime'
 import { toPresetRecord } from '@/helpers/records'
 import { useSyncStore } from '@/stores/useSyncStore'
+import { onSignOut, signOutCount } from '@/helpers/signOut'
 
 interface BrewsState {
     brews: Brew[]
@@ -215,21 +216,24 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
 
         // eslint-disable-next-line prefer-const
         brewsUnsub = subscribeTable<Brew>('brews', user.id, async (updatedBrew) => {
-            startSync()
+            const syncToken = startSync()
             await new Promise(r => setTimeout(r, 1000))
-            set((state) => {
-                const exists = state.brews.find(b => b.id === updatedBrew.id)
-                if (exists) {
-                    return { brews: state.brews.map(b => b.id === updatedBrew.id ? updatedBrew : b) }
-                } else {
-                    return { brews: [...state.brews, updatedBrew] }
-                }
-            })
-            finishSync(true)
+            // Not into the emptied list of a signOut() that came in the meantime.
+            if (signOutCount() === syncToken) {
+                set((state) => {
+                    const exists = state.brews.find(b => b.id === updatedBrew.id)
+                    if (exists) {
+                        return { brews: state.brews.map(b => b.id === updatedBrew.id ? updatedBrew : b) }
+                    } else {
+                        return { brews: [...state.brews, updatedBrew] }
+                    }
+                })
+            }
+            finishSync(true, syncToken)
         })
         // eslint-disable-next-line prefer-const
         presetsUnsub = subscribeTable<Preset>('presets', user.id, async (updatedPreset) => {
-            startSync()
+            const syncToken = startSync()
             set((state) => {
                 const exists = state.presets.find(p => p.id === updatedPreset.id)
                 if (exists) {
@@ -239,7 +243,7 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
                 }
             })
             await new Promise(r => setTimeout(r, 1000))
-            finishSync(true)
+            finishSync(true, syncToken)
         })
         set({
             brewsRealtimeUnsub: () => {
@@ -262,3 +266,6 @@ export const useBrewsStore = create<BrewsState>((set, get) => ({
 // Another tab saved the brews or presets (or cleared localStorage): this tab's lists follow.
 onRecordsChangedElsewhere('brews', () => useBrewsStore.setState({ brews: loadBrews() }))
 onRecordsChangedElsewhere('presets', () => useBrewsStore.setState({ presets: loadPresets() }))
+
+// signOut() empties this tab's brews and presets; a session that ends any other way leaves them.
+onSignOut(() => useBrewsStore.setState({ brews: [], presets: [], lastSync: null }))

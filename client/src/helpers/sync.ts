@@ -1,5 +1,6 @@
 import { readRecords, saveRecords } from '@/helpers/localRecords'
 import { mergeRecords } from '@/helpers/merge'
+import { signOutCount } from '@/helpers/signOut'
 import supabase from '@/utils/supa'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useSyncStore } from '@/stores/useSyncStore'
@@ -77,6 +78,10 @@ async function pullAll<T extends SyncRow>(table: string, userId: string): Promis
  * read that record as live: such a sync may still upload it after this pull,
  * and the deletion would then never be sent. Otherwise it is kept, as no
  * failure, for a later sync to send or settle.
+ *
+ * A sync that signOut() overtook (helpers/signOut) stores nothing and returns
+ * `records: null`, and the sync line ignores it: signOut() has emptied the
+ * list, its key and the line, and nothing of the previous account comes back.
  */
 export async function syncData<T extends SyncRow>(
     table: string,
@@ -93,7 +98,7 @@ export async function syncData<T extends SyncRow>(
 
     const isOtherAccount = (record: T) => !!record.user_id && record.user_id !== user.id
 
-    startSync()
+    const syncToken = startSync()
     // The syncs of this table already running, and this one's live ids for those that start later.
     const running = liveIdsOfRunningSyncs.get(table) ?? new Set<Set<string>>()
     liveIdsOfRunningSyncs.set(table, running)
@@ -152,6 +157,12 @@ export async function syncData<T extends SyncRow>(
             }
         }
 
+        const ok = failedWrites === 0
+        if (signOutCount() !== syncToken) {
+            finishSync(ok, syncToken)
+            return { records: null, ok }
+        }
+
         // What was saved under the key while this sync ran: records added or
         // changed meanwhile, and records that are gone.
         const latest = readRecords<T>(key)
@@ -168,13 +179,12 @@ export async function syncData<T extends SyncRow>(
             .filter(t => kept.has(t) || !t.deleted_at || unsentTombstones.has(t.id) || awaitingUpload.has(t.id) || isOtherAccount(t))
             .map(t => (isOtherAccount(t) ? latestById.get(t.id) ?? t : t)))
 
-        const ok = failedWrites === 0
-        finishSync(ok)
+        finishSync(ok, syncToken)
         return { records, ok }
     } catch (err) {
         // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring
         console.error('❌ Sync failed for %s:', table, err)
-        finishSync(false)
+        finishSync(false, syncToken)
         return { records: null, ok: false }
     } finally {
         running.delete(myLiveIds)

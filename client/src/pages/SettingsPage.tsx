@@ -6,12 +6,16 @@ import { exportTeanoteDataAsJson } from '@/helpers/export'
 import type { Settings } from '@/types/Settings'
 
 function SettingsPage() {
-    const { user } = useAuthStore()
+    // The store swaps in a new user object on every auth event (token refresh
+    // included); the settings are loaded again only for another account. When
+    // this is the first page, SyncOnReconnect's first sync is loading them at
+    // the same moment, and loadSettings shares that request.
+    const userId = useAuthStore((s) => s.user?.id)
     const { settings, toggleAI, setTheme, setLanguage, loadSettings } = useSettingsStore()
 
     useEffect(() => {
-        if (user) loadSettings()
-    }, [user, loadSettings])
+        if (userId) loadSettings()
+    }, [userId, loadSettings])
 
     return (
         <section className="page-wrap settings-page">

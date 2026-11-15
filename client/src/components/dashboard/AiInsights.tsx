@@ -17,24 +17,39 @@ let sharedInFlight: Promise<DashboardInsights> | null = null
 let sharedResult: DashboardInsights | null = null
 let sharedError: string | null = null
 const subscribers = new Set<() => void>()
+// Counts changes of account: a response for an earlier one is dropped.
+let accountChanges = 0
 
 function notify() {
     subscribers.forEach(fn => fn())
 }
+
+// The commentary belongs to the account it was made for: when the signed-in
+// user id changes (another account, or signed out), it is dropped with any
+// error and request in flight. A token refresh keeps the id and changes nothing.
+useAuthStore.subscribe((state, previous) => {
+    if (state.user?.id === previous.user?.id) return
+    accountChanges++
+    sharedInFlight = null
+    sharedResult = null
+    sharedError = null
+    notify()
+})
 
 export default function AiInsights({ slot }: AiInsightsProps) {
     const { visibleTeas } = useTeasStore()
     const { visibleBrews } = useBrewsStore()
     const { visibleJournals } = useJournalsStore()
     const { settings } = useSettingsStore()
-    const { user } = useAuthStore()
+    const userId = useAuthStore(s => s.user?.id)
 
     const aiEnabled = settings?.ai_enabled ?? false
     const language = settings?.language ?? 'en'
 
     const [, force] = useState(0)
     const rerender = () => force(n => n + 1)
-    const hasFetchedRef = useRef(false)
+    // The account this card has asked for, so a later account asks again.
+    const fetchedForRef = useRef<string | null>(null)
 
     useEffect(() => {
         subscribers.add(rerender)
@@ -44,11 +59,12 @@ export default function AiInsights({ slot }: AiInsightsProps) {
     }, [])
 
     useEffect(() => {
-        if (!aiEnabled || !user) return
-        if (hasFetchedRef.current) return
-        hasFetchedRef.current = true
+        if (!aiEnabled || !userId) return
+        if (fetchedForRef.current === userId) return
+        fetchedForRef.current = userId
 
         if (!sharedInFlight && !sharedResult) {
+            const account = accountChanges
             sharedError = null
             sharedInFlight = getDashboardInsights({
                 language,
@@ -58,18 +74,20 @@ export default function AiInsights({ slot }: AiInsightsProps) {
             })
             sharedInFlight
                 .then(result => {
+                    if (account !== accountChanges) return
                     sharedResult = result
                     sharedInFlight = null
                     notify()
                 })
                 .catch(err => {
+                    if (account !== accountChanges) return
                     sharedError = err instanceof Error ? err.message : 'unknown error'
                     sharedInFlight = null
                     console.error('insights failed:', err)
                     notify()
                 })
         }
-    }, [aiEnabled, user, language, visibleTeas, visibleBrews, visibleJournals])
+    }, [aiEnabled, userId, language, visibleTeas, visibleBrews, visibleJournals])
 
     const title = slot === 'profile' ? t('dash_ai_profile_title') : t('dash_ai_patterns_title')
 

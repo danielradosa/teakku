@@ -6,6 +6,7 @@ import { syncData } from '@/helpers/sync'
 import type { Journal } from '@/types/Journal'
 import { subscribeTable } from '@/helpers/realtime'
 import { toJournalRecord } from '@/helpers/records'
+import { onSignOut } from '@/helpers/signOut'
 import { useSyncStore } from '@/stores/useSyncStore'
 
 interface JournalsState {
@@ -88,7 +89,7 @@ export const useJournalsStore = create<JournalsState>((set, get) => ({
         const { startSync, finishSync } = useSyncStore.getState()
 
         const unsubscribe = subscribeTable<Journal>('journals', user.id, async (updatedJournal) => {
-            startSync()
+            const syncToken = startSync()
             set((state) => {
                 const exists = state.journals.find(j => j.id === updatedJournal.id)
                 if (exists) {
@@ -98,7 +99,7 @@ export const useJournalsStore = create<JournalsState>((set, get) => ({
                 }
             })
             await new Promise(r => setTimeout(r, 1000))
-            finishSync(true)
+            finishSync(true, syncToken)
         })
 
         set({ journalsRealtimeUnsub: unsubscribe })
@@ -115,3 +116,6 @@ export const useJournalsStore = create<JournalsState>((set, get) => ({
 
 // Another tab saved the journals (or cleared localStorage): this tab's list follows.
 onRecordsChangedElsewhere('journals', () => useJournalsStore.setState({ journals: loadJournals() }))
+
+// signOut() empties this tab's journals; a session that ends any other way leaves them.
+onSignOut(() => useJournalsStore.setState({ journals: [], lastSync: null }))

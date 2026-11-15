@@ -7,6 +7,7 @@ import ProtectedRoute from '@/components/ProtectedRoute'
 import PublicRoute from '@/components/PublicRoute'
 import App from '@/App'
 import Loader from '@/components/Loader'
+import PageErrorBoundary from '@/components/PageErrorBoundary'
 
 import '@/styles/index.css'
 import '@/lang'
@@ -30,23 +31,26 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
       <AppInitializer>
-        <Suspense fallback={pageFallback}>
-          <Routes>
-            <Route path="/" element={<ProtectedRoute><App /></ProtectedRoute>}>
-              <Route index element={<DashboardPage />} />
-              <Route path="brews" element={<BrewPage />} />
-              <Route path="journal" element={<JournalPage />} />
-              <Route path="teas" element={<TeaProfilesPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="account" element={<AccountPage />} />
-            </Route>
+        {/* For the login and signup pages and the shell itself; App has its own for its pages. */}
+        <PageErrorBoundary>
+          <Suspense fallback={pageFallback}>
+            <Routes>
+              <Route path="/" element={<ProtectedRoute><App /></ProtectedRoute>}>
+                <Route index element={<DashboardPage />} />
+                <Route path="brews" element={<BrewPage />} />
+                <Route path="journal" element={<JournalPage />} />
+                <Route path="teas" element={<TeaProfilesPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="account" element={<AccountPage />} />
+              </Route>
 
-            <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
-            <Route path="/signup" element={<PublicRoute><SignupPage /></PublicRoute>} />
+              <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
+              <Route path="/signup" element={<PublicRoute><SignupPage /></PublicRoute>} />
 
-            <Route path="*" element={<ProtectedRoute><App /></ProtectedRoute>} />
-          </Routes>
-        </Suspense>
+              <Route path="*" element={<ProtectedRoute><App /></ProtectedRoute>} />
+            </Routes>
+          </Suspense>
+        </PageErrorBoundary>
       </AppInitializer>
     </BrowserRouter>
   </React.StrictMode>

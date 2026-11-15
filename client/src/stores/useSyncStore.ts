@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { onSignOut, signOutCount } from '@/helpers/signOut'
 
 interface SyncState {
     lastSync: string | null
@@ -7,16 +8,25 @@ interface SyncState {
     activeSyncs: number
     /** Set when any sync of the current overlapping round failed; cleared when the round ends. */
     roundFailed: boolean
-    startSync: () => void
-    finishSync: (success?: boolean) => void
+    /** Starts a sync; returns the token its finishSync passes back. */
+    startSync: () => number
+    /**
+     * Ends a sync. A sync that started before a signOut() in this tab (its
+     * token is older) changes nothing: signOut() has emptied the indicator.
+     */
+    finishSync: (success?: boolean, token?: number) => void
 }
 
-export const useSyncStore = create<SyncState>((set, get) => ({
+const initialSyncLine = {
     lastSync: null,
     isSyncing: false,
     justSynced: false,
     activeSyncs: 0,
     roundFailed: false,
+}
+
+export const useSyncStore = create<SyncState>((set, get) => ({
+    ...initialSyncLine,
 
     startSync: () => {
         const count = get().activeSyncs + 1
@@ -25,9 +35,11 @@ export const useSyncStore = create<SyncState>((set, get) => ({
             isSyncing: true,
             justSynced: false
         })
+        return signOutCount()
     },
 
-    finishSync: (success = true) => {
+    finishSync: (success = true, token) => {
+        if (token !== undefined && token !== signOutCount()) return
         const count = Math.max(get().activeSyncs - 1, 0)
         // A failure must not be hidden by another sync that happens to finish last.
         const failed = get().roundFailed || !success
@@ -54,3 +66,6 @@ export const useSyncStore = create<SyncState>((set, get) => ({
         }
     }
 }))
+
+// signOut() empties the sync line: no time or success of the previous account.
+onSignOut(() => useSyncStore.setState(initialSyncLine))

@@ -2,13 +2,14 @@ import { create } from 'zustand'
 import toast from 'react-hot-toast'
 import { t } from 'i18next'
 import { storage } from '@/helpers/storage'
+import { BREW_SESSION_KEY } from '@/helpers/storageKeys'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useBrewsStore } from '@/stores/useBrewsStore'
 
-// The brew session being timed, mirrored to localStorage like the other stores
-// so it survives leaving the Brews page and a reload. An infusion is kept as
-// instants, never as a tick count: its time always comes from the clock.
-export const BREW_SESSION_KEY = 'brewSession'
+// The brew session being timed, mirrored to localStorage (under
+// BREW_SESSION_KEY) like the other stores so it survives leaving the Brews page
+// and a reload. An infusion is kept as instants, never as a tick count: its
+// time always comes from the clock.
 
 export interface BrewRun {
     startedAt: number

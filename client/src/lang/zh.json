@@ -16,6 +16,8 @@
     "sidebar_connection_back": "已重新连接",
     "sync_failed_toast": "同步失败 — 更改已保存在本地，稍后将重试。",
     "local_save_failed_toast": "无法在此设备上保存 — 存储空间已满或已停用。请保持在线直到更改同步完成，否则重新加载页面会丢失这些更改。",
+    "page_error_text": "无法显示此页面。",
+    "page_error_reload_btn": "重新加载页面",
     "tea_form_image_too_big": "图片过大（上限 8 MB）。",
     "tea_form_image_bad_type": "仅允许图片文件。",
     "dash_ai_profile_title": "关于你的茶藏",
