@@ -261,8 +261,8 @@
     "preset_name_fallback": "šablóna",
     "tea_form_image_preview_alt": "Náhľad čaju",
     "tea_form_image_upload_failed": "Obrázok sa nepodarilo nahrať",
-    "settings_theme_default": "Predvolená",
-    "settings_theme_cozy": "Útulná",
-    "settings_theme_night": "Nočná",
+    "settings_theme_sencha": "Sencha (predvolená)",
+    "settings_theme_hojicha": "Hojicha (útulná)",
+    "settings_theme_gyokuro": "Gyokuro (nočná)",
     "settings_theme_sakura": "Sakura"
 }

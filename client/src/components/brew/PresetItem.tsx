@@ -56,7 +56,7 @@ export default function PresetItem({ preset, teas, onEdit, onDelete, onSyncType 
                 </div>
 
                 {hasDrift && tea && (
-                    <div className='gentle-sync' style={{ fontSize: 13, color: '#a56800' }}>
+                    <div className='gentle-sync' style={{ fontSize: 13, color: 'var(--muted-color)' }}>
                         {t('preset_changed')}: {t(`tea_tag_${preset.teaType}`)} → {t(`tea_tag_${tea.type}`)}<br />
                         <button
                             style={{ width: 'max-content' }}

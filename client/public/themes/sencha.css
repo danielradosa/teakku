@@ -1,0 +1,31 @@
+/* Sencha, the default: the brand tan as the brew, deep steamed leaf, rice paper. */
+:root {
+    --brand-primary: #bdb695;
+    --brand-primary-light: #e8e4d0;
+    --brand-secondary: #3f4d36;
+    --brand-secondary-light: #66714c;
+    --surface-color: #f8f6ee;
+    --bg-color: #fffefa;
+    --border-color: #8f8a68;
+    --success-color: #4c7a34;
+    --danger-color: #b2433f;
+    --info-color: #3f6275;
+    --dark-color: #2c3327;
+    --text-color: #23281f;
+    --text-color-light: #f6f3e6;
+    --muted-color: #66644c;
+    --error-text-color: #9c2f2b;
+    --success-text-color: #3c6528;
+    --placeholder-color: #75735d;
+    --color: var(--text-color);
+    --btn-color: #ffffff;
+    --nav-text-color: #23281f;
+    --nav-link-color: #f1eedd;
+    --nav-link-bg: #ffffff14;
+    --nav-button-color: #f6f3e6;
+    --nav-button-bg: #3f4d36;
+    --nav-status-color: #d9d5bd;
+    --shadow-container: -2px 4px 16px #3f4d362b;
+    --surface-pattern: radial-gradient(60rem 32rem at 92% -8%, color-mix(in srgb, var(--brand-primary) 22%, transparent), transparent 60%);
+    --theme-watermark: '🍵';
+}

@@ -48,19 +48,59 @@ it('the contrast formula gives 21 for black on white', () => {
     expect(contrast(parse('#000'), parse('#fff'))).toBeCloseTo(21, 5)
 })
 
-describe.each(['default', 'cozy', 'night', 'sakura'])('%s theme', name => {
-    it('has readable text in the navigation and the form messages (4.5 to 1)', () => {
-        const colour = theme(name)
+// The item rows of the lists: 55% of the light brand colour on the card (styles/index.css).
+const at = ([r, g, b]: Colour, alpha: number): Colour => [r, g, b, alpha]
+
+const NAMES = ['sencha', 'hojicha', 'gyokuro', 'sakura']
+
+const tokens = (name: string) =>
+    [...readFileSync(resolve(THEMES, `${name}.css`), 'utf8').matchAll(/(--[\w-]+):/g)].map(m => m[1]).sort()
+
+it.each(NAMES)('%s sets the same properties as the default theme', name => {
+    expect(tokens(name)).toEqual(tokens('sencha'))
+})
+
+describe.each(NAMES)('%s theme', name => {
+    const colour = theme(name)
+    const tooPale = (pairs: Record<string, number>, least = 4.5) => Object.entries(pairs).filter(([, ratio]) => ratio < least)
+
+    it('has readable text in the navigation (4.5 to 1)', () => {
         const header = colour('--brand-primary')
         const sidebar = colour('--brand-secondary')
-        const pairs: Record<string, number> = {
+        expect(tooPale({
             'logo and current page': contrast(colour('--nav-text-color'), header),
             'top bar button': contrast(colour('--nav-button-color'), over(colour('--nav-button-bg'), header)),
-            'side panel link': contrast(colour('--nav-link-color'), over(colour('--brand-primary-light'), sidebar)),
+            'side panel link': contrast(colour('--nav-link-color'), over(colour('--nav-link-bg'), sidebar)),
             'sync line': contrast(colour('--nav-status-color'), sidebar),
-            'form message': contrast(colour('--error-text-color'), colour('--surface-color')),
-        }
-        const tooPale = Object.entries(pairs).filter(([, ratio]) => ratio < 4.5)
-        expect(tooPale).toEqual([])
+        })).toEqual([])
+    })
+
+    it('has readable text on every button (4.5 to 1)', () => {
+        const buttons = ['--brand-secondary-light', '--success-color', '--danger-color', '--info-color', '--dark-color']
+        expect(tooPale(Object.fromEntries(buttons.map(b => [b, contrast(colour('--btn-color'), colour(b))])))).toEqual([])
+    })
+
+    it('has readable body text, small text and messages on the page, the cards and the list rows (4.5 to 1)', () => {
+        const card = colour('--surface-color')
+        const backgrounds = { page: colour('--bg-color'), card, row: over(at(colour('--brand-primary-light'), 0.55), card), 'row under the pointer': colour('--brand-primary-light') }
+        const texts = ['--text-color', '--muted-color', '--error-text-color', '--success-text-color']
+        expect(tooPale(Object.fromEntries(texts.flatMap(text =>
+            Object.entries(backgrounds).map(([where, background]) => [`${text} on the ${where}`, contrast(colour(text), background)]),
+        )))).toEqual([])
+        expect(contrast(colour('--placeholder-color'), colour('--bg-color'))).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it('has readable text on the sign-in pages, which fade from the header colour to the card colour (4.5 to 1)', () => {
+        const header = colour('--brand-primary')
+        const middle = over(at(header, 0.5), colour('--surface-color'))
+        expect(tooPale({
+            text: contrast(colour('--text-color'), header),
+            error: contrast(colour('--error-text-color'), middle),
+            success: contrast(colour('--success-text-color'), middle),
+        })).toEqual([])
+    })
+
+    it('draws the edge of a form field clearly (3 to 1)', () => {
+        expect(contrast(colour('--border-color'), colour('--bg-color'))).toBeGreaterThanOrEqual(3)
     })
 })

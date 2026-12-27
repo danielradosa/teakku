@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/useAuthStore'
 import { useSettingsStore } from '@/stores/useSettingsStore'
 import { t } from 'i18next'
 import { exportTeakkuDataAsJson } from '@/helpers/export'
+import { THEMES, toThemeName, type ThemeName } from '@/helpers/themes'
 import type { Settings } from '@/types/Settings'
 
 function SettingsPage() {
@@ -39,13 +40,12 @@ function SettingsPage() {
                             <span className="basic-label"><span className="req">* </span>{t('settings_theme_label')}:</span>
                             <div className="select-wrap">
                                 <select
-                                    value={settings?.theme || 'Teanote Default'}
-                                    onChange={e => setTheme(e.target.value as Settings['theme'])}
+                                    value={toThemeName(settings?.theme)}
+                                    onChange={e => setTheme(e.target.value as ThemeName)}
                                 >
-                                    <option value="Teanote Default">{t('settings_theme_default')}</option>
-                                    <option value="Teanote Cozy">{t('settings_theme_cozy')}</option>
-                                    <option value="Teanote Night">{t('settings_theme_night')}</option>
-                                    <option value="Teanote Sakura">{t('settings_theme_sakura')}</option>
+                                    {Object.entries(THEMES).map(([name, { label }]) => (
+                                        <option key={name} value={name}>{t(label)}</option>
+                                    ))}
                                 </select>
                                 <span className="arr-down"></span>
                             </div>

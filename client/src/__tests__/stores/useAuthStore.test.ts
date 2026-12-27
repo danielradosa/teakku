@@ -408,7 +408,7 @@ describe('useAuthStore', () => {
             return { useAuthStore, useTeasStore, useJournalsStore, useBrewsStore, useSettingsStore, useSyncStore }
         }
 
-        const settings = { id: 'settings-1', user_id: 'user-1', theme: 'Teanote Night', ai_enabled: true, language: 'sk', updated_at: T1 } as const
+        const settings = { id: 'settings-1', user_id: 'user-1', theme: 'Teakku Gyokuro', ai_enabled: true, language: 'sk', updated_at: T1 } as const
 
         it('of the lists, the settings and the sync line loaded for the previous account, before any sync', async () => {
             const s = await loadSignedIn()
@@ -479,7 +479,7 @@ describe('useAuthStore', () => {
             const s = await loadSignedIn()
             s.useSettingsStore.setState({ settings })
             server.from.mockImplementation(() => slowSettingsUpdate(settings))
-            const updating = s.useSettingsStore.getState().updateSettings({ theme: 'Teanote Cozy' })
+            const updating = s.useSettingsStore.getState().updateSettings({ theme: 'Teakku Hojicha' })
             await flush()
             expect(server.from).toHaveBeenCalledWith('settings')
 

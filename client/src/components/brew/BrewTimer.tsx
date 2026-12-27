@@ -105,7 +105,7 @@ const BrewTimer: React.FC<BrewTimerProps> = ({ brewId, onClose, reportLive, pres
         <div className='brew-timer-container'>
             <h2>{t('session_brew')}</h2>
             {preset && (
-                <div style={{ marginBottom: 5, fontSize: 13, color: '#888' }}>
+                <div style={{ marginBottom: 5, fontSize: 13, color: 'var(--muted-color)' }}>
                     {t('session_preset')}: {preset.name} &mdash; {t('session_infusions')}: {preset.infusionTimes.join(', ')}s
                 </div>
             )}

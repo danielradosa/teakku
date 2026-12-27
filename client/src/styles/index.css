@@ -30,6 +30,7 @@ summary {
 
 body {
   background-color: var(--bg-color);
+  color: var(--text-color);
   position: relative;
 }
 
@@ -224,7 +225,7 @@ header .logo a {
 
 .page-header .subtitle {
   font-size: 13px;
-  color: var(--brand-primary);
+  color: var(--muted-color);
 }
 
 .ai-card-body {
@@ -436,7 +437,7 @@ header .logo a {
     font-weight: bold;
 
     a {
-      color: #202121;
+      color: var(--text-color);
     }
   }
 
@@ -444,7 +445,7 @@ header .logo a {
     align-self: center;
     font-size: 13px;
     margin-top: 16px;
-    color: #202121;
+    color: var(--text-color);
     font-weight: bold;
     text-decoration: none;
   }
@@ -459,6 +460,7 @@ header .logo a {
     margin-bottom: 16px;
     font-size: 24px;
     background-color: var(--brand-primary);
+    color: var(--nav-text-color);
     padding: 8px 16px;
     align-self: center;
     text-align: center;
@@ -477,7 +479,7 @@ input[type="checkbox"] {
 }
 
 .signup-form .checkbox-label a {
-  color: #202121;
+  color: var(--text-color);
   text-decoration: underline;
 }
 
@@ -641,7 +643,7 @@ input[type="checkbox"] {
   position: relative;
   width: 32px;
   height: 4px;
-  background: color-mix(in srgb, var(--brand-primary) 22%, transparent);
+  background: color-mix(in srgb, var(--nav-status-color) 22%, transparent);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -653,7 +655,7 @@ input[type="checkbox"] {
   left: 0;
   width: 50%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, var(--brand-secondary), transparent);
+  background: linear-gradient(90deg, transparent, var(--nav-status-color), transparent);
   border-radius: 2px;
   animation: sync-wave-slide 1.4s cubic-bezier(.45, .05, .55, .95) infinite;
 }
