@@ -63,7 +63,7 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
     return (
         <section className='edit-preset-container edit-panel'>
             <div className='edit-preset'>
-                <h2>{t('preset_edit_title')} &mdash; {editName || 'preset'}</h2>
+                <h2>{t('preset_edit_title')} &mdash; {editName || t('preset_name_fallback')}</h2>
                 <form
                     className="edit-preset-form"
                     style={{ marginTop: 10, display: 'grid', gap: 10 }}

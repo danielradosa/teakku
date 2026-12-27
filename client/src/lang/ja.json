@@ -246,5 +246,13 @@
   "brew_delete_aria": "セッションを削除",
   "preset_delete_aria": "プリセットを削除",
   "tea_edit_aria": "お茶を編集",
-  "tea_delete_aria": "お茶を削除"
+  "tea_delete_aria": "お茶を削除",
+    "general_loading": "読み込み中",
+    "brews_live_infusion": "{{number}}煎目: {{seconds}}s",
+    "brews_live_active": "[抽出中]",
+    "journal_image_alt": "日記の画像 {{number}}",
+    "journal_unknown_tea": "不明なお茶",
+    "preset_name_fallback": "プリセット",
+    "tea_form_image_preview_alt": "お茶のプレビュー",
+    "tea_form_image_upload_failed": "画像をアップロードできませんでした"
 }

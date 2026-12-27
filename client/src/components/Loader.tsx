@@ -1,3 +1,5 @@
+import { t } from 'i18next'
+
 interface LoaderProps {
     size?: number
     color?: string
@@ -24,7 +26,7 @@ function Loader({ size = 30, color = 'var(--text-color)', inline = false }: Load
     }
 
     return (
-        <div style={wrapStyle} role="status" aria-label="Loading">
+        <div style={wrapStyle} role="status" aria-label={t('general_loading')}>
             <svg
                 width={size}
                 height={size}

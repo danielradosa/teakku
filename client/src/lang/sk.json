@@ -246,5 +246,13 @@
     "brew_delete_aria": "Vymazať čajovanie",
     "preset_delete_aria": "Vymazať šablónu",
     "tea_edit_aria": "Upraviť čaj",
-    "tea_delete_aria": "Vymazať čaj"
+    "tea_delete_aria": "Vymazať čaj",
+    "general_loading": "Načítava sa",
+    "brews_live_infusion": "Lúhovanie {{number}}: {{seconds}}s",
+    "brews_live_active": "[prebieha]",
+    "journal_image_alt": "obrázok denníka {{number}}",
+    "journal_unknown_tea": "Neznámy čaj",
+    "preset_name_fallback": "šablóna",
+    "tea_form_image_preview_alt": "Náhľad čaju",
+    "tea_form_image_upload_failed": "Obrázok sa nepodarilo nahrať"
 }

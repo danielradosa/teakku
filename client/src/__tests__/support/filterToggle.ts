@@ -29,12 +29,14 @@ export function describeFilterToggle(name: string, title: RegExp, renderPanel: (
             expect(heading.textContent).toBe(button.textContent)
             expect(button).toHaveAttribute('type', 'button')
             expect([button.getAttribute('aria-expanded'), isOpen()]).toEqual(['false', false])
+            expect(button.textContent).toContain('+ show filters')
 
             await user.tab()
             expect(button).toHaveFocus()
 
             await user.keyboard('{Enter}')
             expect([button.getAttribute('aria-expanded'), isOpen()]).toEqual(['true', true])
+            expect(button.textContent).toContain('– hide filters')
 
             await user.keyboard(' ')
             expect([button.getAttribute('aria-expanded'), isOpen()]).toEqual(['false', false])

@@ -30,6 +30,8 @@ function user(id: string) {
 // the cards and the stores: what a full page load gets.
 async function loadDashboard() {
     vi.resetModules()
+    // i18next is loaded afresh too, so it needs its language files again.
+    await import('@/lang')
     const { default: AiInsights } = await import('@/components/dashboard/AiInsights')
     const { useAuthStore } = await import('@/stores/useAuthStore')
     const { useSettingsStore } = await import('@/stores/useSettingsStore')
@@ -77,6 +79,21 @@ describe('AiInsights', () => {
 
         expect(screen.getByText('A profile')).toBeInTheDocument()
         expect(ai.getDashboardInsights).toHaveBeenCalledTimes(1)
+    })
+
+    it('shows the loading line on both cards as soon as the request starts', async () => {
+        const { renderCards, useAuthStore, useSettingsStore } = await loadDashboard()
+        useAuthStore.setState({ user: user('user-a') })
+        useSettingsStore.setState({ settings })
+        const request = deferred<DashboardInsights>()
+        ai.getDashboardInsights.mockReturnValue(request.promise)
+
+        renderCards()
+
+        expect(screen.getAllByText('Brewing your overview…')).toHaveLength(2)
+        expect(screen.queryByText('Nothing to summarise yet.')).not.toBeInTheDocument()
+        await act(async () => request.resolve(insightsFor('A')))
+        expect(screen.getByText('A profile')).toBeInTheDocument()
     })
 
     it('never shows one account the commentary cached for another after sign-out and sign-in, and fetches again', async () => {

@@ -87,6 +87,9 @@ export default function AiInsights({ slot }: AiInsightsProps) {
                     notify()
                 })
         }
+        // This card was drawn before the request started, by it or by the other
+        // card, which may not listen to notify() yet: show the loading line now.
+        if (sharedInFlight) force(n => n + 1)
     }, [aiEnabled, userId, language, visibleTeas, visibleBrews, visibleJournals])
 
     const title = slot === 'profile' ? t('dash_ai_profile_title') : t('dash_ai_patterns_title')

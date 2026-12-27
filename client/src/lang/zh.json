@@ -246,5 +246,13 @@
   "brew_delete_aria": "删除冲泡记录",
   "preset_delete_aria": "删除预设",
   "tea_edit_aria": "编辑茶品",
-  "tea_delete_aria": "删除茶品"
+  "tea_delete_aria": "删除茶品",
+    "general_loading": "加载中",
+    "brews_live_infusion": "第{{number}}泡：{{seconds}}s",
+    "brews_live_active": "[进行中]",
+    "journal_image_alt": "笔记图片 {{number}}",
+    "journal_unknown_tea": "未知茶叶",
+    "preset_name_fallback": "预设",
+    "tea_form_image_preview_alt": "茶叶预览",
+    "tea_form_image_upload_failed": "图片上传失败"
 }

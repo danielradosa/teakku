@@ -49,7 +49,7 @@ export default function BrewFilters({
                 <button type="button" className="heading-toggle" aria-expanded={showFilters} onClick={toggleFilters}>
                     {t('brews_filter_title')}
                     <span className="toggle-label">
-                        {showFilters ? `– ${t('general_show_filters')}` : `+ ${t('general_show_filters')}`}
+                        {showFilters ? `– ${t('general_hide_filters')}` : `+ ${t('general_show_filters')}`}
                     </span>
                 </button>
             </h2>

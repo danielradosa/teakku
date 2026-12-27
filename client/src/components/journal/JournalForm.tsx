@@ -126,7 +126,7 @@ export default function JournalForm({
                             {brews.map(b => {
                                 const tea = teas.find(t => t.id === b.teaId)
                                 const preset = presets.find(p => p.id === b.presetId)
-                                const teaName = tea?.name || 'Unknown Tea'
+                                const teaName = tea?.name || t('journal_unknown_tea')
                                 const presetName = preset?.name ? ` [${preset.name}]` : ''
                                 const date = new Date(b.startedAt).toLocaleDateString()
                                 return (

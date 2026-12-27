@@ -52,3 +52,30 @@ describe('BrewItem: the icon-only buttons', () => {
         expect(screen.getByRole('button', { name: marker('brew_delete_aria') })).toBeInTheDocument()
     })
 })
+
+describe('BrewItem: a brew being timed', () => {
+    it('shows the running infusion in the user\'s language', async () => {
+        const live = () => render(
+            <BrewItem
+                brew={brew}
+                teas={[]}
+                presets={[]}
+                activeBrewId="brew-1"
+                liveInfusionNumber={2}
+                liveInfusionSecs={14}
+                isLiveRunning
+                onToPreset={vi.fn()}
+                onDelete={vi.fn()}
+            />
+        )
+        const { unmount } = live()
+        expect(screen.getByText(/Steep 2: 14s/)).toBeInTheDocument()
+        expect(screen.getByText('[active]')).toBeInTheDocument()
+        unmount()
+
+        await switchToMarkerLanguage()
+        live()
+        expect(screen.getByText(new RegExp(marker('brews_live_infusion')))).toBeInTheDocument()
+        expect(screen.getByText(marker('brews_live_active'))).toBeInTheDocument()
+    })
+})

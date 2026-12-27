@@ -76,7 +76,7 @@ export default function JournalItem({ journal, tea, getBrewName, onEdit, onDelet
                                     <img
                                         key={img}
                                         src={img}
-                                        alt={`journal image ${idx + 1}`}
+                                        alt={t('journal_image_alt', { number: idx + 1 })}
                                         style={{
                                             maxHeight: 120,
                                             borderRadius: 8,

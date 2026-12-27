@@ -92,7 +92,7 @@ export default function TeaForm({ tea, onChange, onSubmit, isEditing = false, on
             setPreview(res.signedUrl)
         } catch (err) {
             console.error(err)
-            toast.error('Image upload failed')
+            toast.error(t('tea_form_image_upload_failed'))
         } finally {
             setUploading(false)
         }
@@ -273,7 +273,7 @@ export default function TeaForm({ tea, onChange, onSubmit, isEditing = false, on
                                 <div style={{ marginTop: 8 }}>
                                     <img
                                         src={previewSrc}
-                                        alt="Tea Preview"
+                                        alt={t('tea_form_image_preview_alt')}
                                         style={{ maxWidth: 210, borderRadius: 8 }}
                                     />
                                 </div>

@@ -246,5 +246,13 @@
     "brew_delete_aria": "Delete brew",
     "preset_delete_aria": "Delete preset",
     "tea_edit_aria": "Edit tea",
-    "tea_delete_aria": "Delete tea"
+    "tea_delete_aria": "Delete tea",
+    "general_loading": "Loading",
+    "brews_live_infusion": "Steep {{number}}: {{seconds}}s",
+    "brews_live_active": "[active]",
+    "journal_image_alt": "journal image {{number}}",
+    "journal_unknown_tea": "Unknown Tea",
+    "preset_name_fallback": "preset",
+    "tea_form_image_preview_alt": "Tea Preview",
+    "tea_form_image_upload_failed": "Image upload failed"
 }

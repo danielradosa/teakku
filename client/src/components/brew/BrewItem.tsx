@@ -63,12 +63,12 @@ export default function BrewItem({
                 </div>
                 {isLive && (
                     <div style={{ marginTop: 8 }}>
-                        Steep {liveInfusionNumber}: {liveInfusionSecs}s
+                        {t('brews_live_infusion', { number: liveInfusionNumber, seconds: liveInfusionSecs })}
                         <span
                             className="active-pulse"
                             style={{ marginLeft: 8, color: '#39b385', animation: 'pulse 1s infinite' }}
                         >
-                            [active]
+                            {t('brews_live_active')}
                         </span>
                     </div>
                 )}
