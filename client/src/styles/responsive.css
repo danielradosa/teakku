@@ -12,6 +12,8 @@
     }
 
     .btn-sidebar {
+        min-height: 44px;
+        justify-content: center;
         padding: 4px 8px;
         line-height: 1.5;
     }
@@ -116,6 +118,23 @@
     /* The header and the closed filter panel are both sticky here. */
     .list-heading {
         scroll-margin-top: 155px;
+    }
+
+    [aria-invalid="true"] {
+        scroll-margin-top: 185px;
+    }
+
+    .add-toggle {
+        display: flex;
+        order: 1;
+        flex: 1 1 100%;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .tea-content:not(.adding) .new-tea,
+    .journal-content:not(.adding) .new-journal {
+        display: none;
     }
 
     .filter-wrap.hidden {

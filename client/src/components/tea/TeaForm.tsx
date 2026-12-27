@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import toast from 'react-hot-toast'
 import RichToolbar from '@/components/RichToolbar'
+import { useFieldError } from '@/hooks/useFieldError'
 import { uploadImage } from '@/helpers/upload'
 import { deleteUnreferencedTeaImages, teaImageSrc, useSignedTeaImages } from '@/helpers/teaImages'
 import { compressImageIfNeeded, validateImage } from '@/helpers/image'
@@ -49,6 +50,8 @@ export default function TeaForm({ tea, onChange, onSubmit, isEditing = false, on
 
     const textareaRef = useRef<HTMLTextAreaElement>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
+
+    const { showError, clearError, fieldProps, errorBelow } = useFieldError<'name'>()
 
     const { user } = useAuthStore()
 
@@ -124,7 +127,7 @@ export default function TeaForm({ tea, onChange, onSubmit, isEditing = false, on
     }
 
     const handleSubmit = () => {
-        if (!form.name.trim()) return alert(t('tea_alert_name_required'))
+        if (!form.name.trim()) return showError('name', 'tea_alert_name_required')
 
         // Saving an existing tea: updateTea deletes the photo the tea had when the
         // form opened, if the edit changed it, once the server copy no longer points at it.
@@ -151,7 +154,7 @@ export default function TeaForm({ tea, onChange, onSubmit, isEditing = false, on
                     : `${t('teas_add_new')}`}
             </h2>
 
-            <div className="tea-form">
+            <div className="tea-form" onChange={clearError}>
 
                 <label>
                     <span className="basic-label">
@@ -162,8 +165,10 @@ export default function TeaForm({ tea, onChange, onSubmit, isEditing = false, on
                         placeholder={t('teas_form_name_p')}
                         value={form.name}
                         onChange={e => handleChange({ ...form, name: e.target.value })}
+                        {...fieldProps('name')}
                     />
                 </label>
+                {errorBelow('name')}
 
                 <label>
                     <span className="basic-label">

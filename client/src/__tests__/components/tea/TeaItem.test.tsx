@@ -22,6 +22,8 @@ describe('TeaItem: the icon-only buttons', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Edit tea' }))
         fireEvent.click(screen.getByRole('button', { name: 'Delete tea' }))
+        for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName()
+        fireEvent.click(screen.getByRole('button', { name: 'delete' }))
         expect(onEdit).toHaveBeenCalledWith(tea)
         expect(deleteTea).toHaveBeenCalledWith('tea-1')
         for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName()

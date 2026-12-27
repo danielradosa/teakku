@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useFieldError } from '@/hooks/useFieldError'
 import type { Preset } from '@/types/Brew'
 import type { Tea } from '@/types/Tea'
 import { t } from 'i18next'
@@ -17,12 +18,14 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
     const [presetInfusionsAmount, setPresetInfusionsAmount] = useState<number>(1)
     const [presetInfusionTimes, setPresetInfusionTimes] = useState('')
 
+    const { showError, clearError, fieldProps, errorBelow } = useFieldError<'name' | 'amount' | 'times'>()
+
     const handleAddPreset = (e: React.FormEvent) => {
         e.preventDefault()
-        if (!presetName.trim()) return alert(t('preset_alert_name'))
+        if (!presetName.trim()) return showError('name', 'preset_alert_name')
         if (!presetInfusionsAmount || presetInfusionsAmount < 1)
-            return alert(t('preset_alert_infusions_amount'))
-        if (!presetInfusionTimes.trim()) return alert(t('preset_alert_set_times'))
+            return showError('amount', 'preset_alert_infusions_amount')
+        if (!presetInfusionTimes.trim()) return showError('times', 'preset_alert_set_times')
 
         const timesArr = presetInfusionTimes
             .split(',')
@@ -30,7 +33,7 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
             .filter(n => !isNaN(n))
 
         if (timesArr.length !== presetInfusionsAmount)
-            return alert(t('preset_alert_times_count'))
+            return showError('times', 'preset_alert_times_count')
 
         let teaType = presetTeaType
         const teaId = presetTeaId
@@ -58,7 +61,7 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
     return (
         <div>
             <h2>{t('brews_form_new_preset')}</h2>
-            <form className="brew-main-actions" onSubmit={handleAddPreset}>
+            <form className="brew-main-actions" onSubmit={handleAddPreset} onChange={clearError}>
                 <label>
                     <span className="basic-label"><span className="req">* </span>{t('brews_form_pname_label')}:</span>
                     <input
@@ -67,8 +70,10 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
                         required
                         placeholder={t('brews_form_pname_p')}
                         style={{ width: '100%' }}
+                        {...fieldProps('name')}
                     />
                 </label>
+                {errorBelow('name')}
                 <label>
                     <span className="basic-label">{t('brews_form_tname_label')}:</span>
                     <div className="select-wrap">
@@ -117,8 +122,10 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
                         onChange={e => setPresetInfusionsAmount(Number(e.target.value))}
                         required
                         style={{ width: '100%' }}
+                        {...fieldProps('amount')}
                     />
                 </label>
+                {errorBelow('amount')}
                 <label>
                     <span className="basic-label"><span className='req'>* </span>{t('brews_form_tinfusions_label')}:</span>
                     <input
@@ -127,8 +134,10 @@ export default function PresetForm({ teas, onSubmit }: PresetFormProps) {
                         placeholder={t('brews_form_tinfusions_p')}
                         required
                         style={{ width: '100%' }}
+                        {...fieldProps('times')}
                     />
                 </label>
+                {errorBelow('times')}
                 <div className="brew-actions">
                     <button className="btn btn-quick" type="submit">
                         <i className="bxr bx-plus" /> {t('brews_form_add_preset')}

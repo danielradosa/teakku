@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import toast from 'react-hot-toast'
 import { useBrewsStore } from '@/stores/useBrewsStore'
 import { useTeasStore } from '@/stores/useTeasStore'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -119,7 +120,10 @@ function BrewPage() {
 
     const handleBrewToPreset = (brew: Brew) => {
         const tea = teas.find(t => t.id === brew.teaId)
-        if (!tea) return alert(t('brew_alert_tea_not_found'))
+        if (!tea) {
+            toast.error(t('brew_alert_tea_not_found'))
+            return
+        }
 
         const newPreset: Omit<Preset, 'id' | 'created_at' | 'updated_at' | 'user_id' | 'deleted_at'> = {
             name: `${tea.name} ${t('preset_from_brew')}`,

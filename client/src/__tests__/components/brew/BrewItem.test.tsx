@@ -41,6 +41,8 @@ describe('BrewItem: the icon-only buttons', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Save brew as preset' }))
         fireEvent.click(screen.getByRole('button', { name: 'Delete brew' }))
+        for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName()
+        fireEvent.click(screen.getByRole('button', { name: 'delete' }))
         expect(onToPreset).toHaveBeenCalledWith(brew)
         expect(onDelete).toHaveBeenCalledWith('brew-1')
         for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName()

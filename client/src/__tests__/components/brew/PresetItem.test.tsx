@@ -30,6 +30,8 @@ describe('PresetItem: the icon-only buttons', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Edit preset' }))
         fireEvent.click(screen.getByRole('button', { name: 'Delete preset' }))
+        for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName()
+        fireEvent.click(screen.getByRole('button', { name: 'delete' }))
         expect(onEdit).toHaveBeenCalledWith(preset)
         expect(onDelete).toHaveBeenCalledWith('preset-1')
         for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName()

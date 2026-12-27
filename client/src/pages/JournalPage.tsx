@@ -46,6 +46,8 @@ export default function JournalPage() {
     const [search, setSearch] = useState('')
     // An entry just added is on the list's first page, so the list goes back to it.
     const [addedCount, setAddedCount] = useState(0)
+    // On phones the form for a new record stays behind a button, so the list comes first (responsive.css).
+    const [adding, setAdding] = useState(false)
 
     const filteredJournals = useMemo(() => {
         return [...journals]
@@ -63,6 +65,14 @@ export default function JournalPage() {
             })
     }, [journals, teas, typeFilter, ratingFilter, search])
 
+    const handleAdd = (journal: Parameters<typeof addJournal>[0]) => {
+        addJournal(journal)
+        setAddedCount(count => count + 1)
+        setAdding(false)
+        // The form closes above the list on phones: show the list from its start.
+        if (window.innerWidth <= 860) window.scrollTo({ top: 0 })
+    }
+
     return (
         <section className="page-wrap journal-page">
             <header className="page-header">
@@ -70,7 +80,7 @@ export default function JournalPage() {
                 <p className="subtitle">{t('journals_subtitle')} 🍵</p>
             </header>
 
-            <div className="journal-content">
+            <div className={`journal-content ${adding ? 'adding' : ''}`}>
                 <JournalFilters
                     journals={journals}
                     teas={teas}
@@ -83,6 +93,16 @@ export default function JournalPage() {
                     showFilters={showFilters}
                     toggleFilters={toggleFilters}
                 />
+
+                <button
+                    type="button"
+                    className="btn btn-quick add-toggle"
+                    aria-expanded={adding}
+                    onClick={() => setAdding(open => !open)}
+                >
+                    <i className={`bxr ${adding ? 'bx-block' : 'bx-plus'}`} />
+                    {adding ? t('general_close_form') : t('journal_add_new')}
+                </button>
 
                 <JournalList
                     journals={filteredJournals}
@@ -118,7 +138,7 @@ export default function JournalPage() {
                     key="new-journal"
                     journal={null}
                     onChange={() => { }}
-                    onSubmit={journal => { addJournal(journal); setAddedCount(count => count + 1) }}
+                    onSubmit={handleAdd}
                     isEditing={false}
                     teas={teas}
                     brews={brews}

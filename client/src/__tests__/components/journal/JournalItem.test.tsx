@@ -111,6 +111,8 @@ describe('JournalItem: the icon-only buttons', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Edit journal' }))
         fireEvent.click(screen.getByRole('button', { name: 'Delete journal' }))
+        for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName()
+        fireEvent.click(screen.getByRole('button', { name: 'delete' }))
         expect(onEdit).toHaveBeenCalledWith(journal(3))
         expect(onDelete).toHaveBeenCalledWith('j-1')
         for (const button of screen.getAllByRole('button')) expect(button).toHaveAccessibleName()

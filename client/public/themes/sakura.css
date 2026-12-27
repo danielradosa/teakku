@@ -17,4 +17,10 @@
     --placeholder-color: #c0c0c0;
     --surface-pattern: radial-gradient(56rem 32rem at 8% 28%, color-mix(in srgb, var(--brand-primary) 28%, transparent), transparent 70%);
     --theme-watermark: '🌸';
+    --nav-text-color: var(--text-color);
+    --nav-link-color: var(--text-color);
+    --nav-button-color: var(--text-color);
+    --nav-button-bg: var(--brand-secondary-light);
+    --nav-status-color: #ffffff;
+    --error-text-color: #b3003c;
 }

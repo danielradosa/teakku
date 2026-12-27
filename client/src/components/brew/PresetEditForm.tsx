@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useFieldError } from '@/hooks/useFieldError'
 import type { Preset } from '@/types/Brew'
 import type { Tea } from '@/types/Tea'
 import { t } from 'i18next'
@@ -17,6 +18,8 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
     const [editInfusionsAmount, setEditInfusionsAmount] = useState<number>(preset.infusionsAmount)
     const [editInfusionTimes, setEditInfusionTimes] = useState(preset.infusionTimes.join(','))
 
+    const { showError, clearError, fieldProps, errorBelow } = useFieldError<'name' | 'amount' | 'times'>()
+
     const firstOpenRef = useRef(false)
 
     useEffect(() => {
@@ -32,10 +35,10 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
-        if (!editName.trim()) return alert(t('preset_alert_name'))
+        if (!editName.trim()) return showError('name', 'preset_alert_name')
         if (!editInfusionsAmount || editInfusionsAmount < 1)
-            return alert(t('preset_alert_infusions_amount'))
-        if (!editInfusionTimes.trim()) return alert(t('preset_alert_set_times'))
+            return showError('amount', 'preset_alert_infusions_amount')
+        if (!editInfusionTimes.trim()) return showError('times', 'preset_alert_set_times')
 
         const timesArr = editInfusionTimes
             .split(',')
@@ -43,7 +46,7 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
             .filter(n => !isNaN(n))
 
         if (timesArr.length !== editInfusionsAmount)
-            return alert(t('preset_alert_times_count'))
+            return showError('times', 'preset_alert_times_count')
 
         let teaType = editTeaType
         if (editTeaId) {
@@ -68,6 +71,7 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
                     className="edit-preset-form"
                     style={{ marginTop: 10, display: 'grid', gap: 10 }}
                     onSubmit={handleSubmit}
+                    onChange={clearError}
                 >
                     <label>
                         <span className='basic-label'><span className="req">* </span>{t('preset_edit_title_label')}:</span>
@@ -77,8 +81,10 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
                             required
                             placeholder={t('preset_edit_title_p')}
                             style={{ width: '100%' }}
+                            {...fieldProps('name')}
                         />
                     </label>
+                    {errorBelow('name')}
                     <label>
                         <span className="basic-label">{t('preset_edit_select_tea')}:</span>
                         <div className="select-wrap">
@@ -127,8 +133,10 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
                             onChange={e => setEditInfusionsAmount(Number(e.target.value))}
                             required
                             style={{ width: '100%' }}
+                            {...fieldProps('amount')}
                         />
                     </label>
+                    {errorBelow('amount')}
                     <label>
                         <span className="basic-label"><span className="req">* </span>{t('preset_edit_tinfusions_label')}:</span>
                         <input
@@ -137,8 +145,10 @@ export default function PresetEditForm({ preset, teas, onSubmit, onCancel }: Pre
                             required
                             placeholder={t('preset_edit_tinfusions_p')}
                             style={{ width: '100%' }}
+                            {...fieldProps('times')}
                         />
                     </label>
+                    {errorBelow('times')}
                     <div style={{ display: 'flex', gap: 8 }} className='brew-actions'>
                         <button className="btn btn-quick" type="submit">
                             <i className="bxr bx-save" /> {t('preset_save_btn')}

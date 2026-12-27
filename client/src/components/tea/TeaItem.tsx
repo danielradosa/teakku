@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DeleteButton from '@/components/DeleteButton'
 import MdDisplay from '@/components/MdDisplay'
 import type { Tea } from '@/types/Tea'
 import { t } from 'i18next'
@@ -98,9 +99,11 @@ export default function TeaItem({ tea, imageSrc, deleteTea, onEdit }: TeaItemPro
                 <button className="btn btn-info" onClick={() => onEdit(tea)} aria-label={t('tea_edit_aria')}>
                     <i className="bxr bx-edit" />
                 </button>
-                <button className="btn btn-danger" onClick={() => deleteTea(tea.id)} aria-label={t('tea_delete_aria')}>
-                    <i className="bxr bx-trash" />
-                </button>
+                <DeleteButton
+                    label={t('tea_delete_aria')}
+                    question={t('confirm_delete', { name: tea.name })}
+                    onDelete={() => deleteTea(tea.id)}
+                />
             </div>
         </li>
     )

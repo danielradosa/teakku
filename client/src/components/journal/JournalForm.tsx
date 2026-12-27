@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, useMemo } from 'react'
 import RichToolbar from '@/components/RichToolbar'
+import { useFieldError } from '@/hooks/useFieldError'
 import type { Journal } from '@/types/Journal'
 import type { Tea } from '@/types/Tea'
 import type { Brew, Preset } from '@/types/Brew'
@@ -56,6 +57,8 @@ export default function JournalForm({
     // Whether the rating box was changed in this form session (the edit form is keyed per journal).
     const ratingTouched = useRef(false)
 
+    const { showError, clearError, fieldProps, errorBelow } = useFieldError<'title' | 'content'>()
+
     const emptyForm = useMemo<JournalFormShape>(() => ({
         title: '',
         teaId: '',
@@ -81,10 +84,8 @@ export default function JournalForm({
     }
 
     const handleSubmit = async () => {
-        if (!local.title?.trim() || !local.content?.trim()) {
-            alert(t('journal_alert_title_content'))
-            return
-        }
+        if (!local.title?.trim()) return showError('title', 'journal_alert_title')
+        if (!local.content?.trim()) return showError('content', 'journal_alert_content')
 
         const rating = ratingTouched.current ? formRating(local.rating) : local.rating ?? null
         onSubmit({ ...local, rating } as NewJournalInput)
@@ -102,7 +103,7 @@ export default function JournalForm({
                     : t('journal_add_new')}
             </h2>
 
-            <div className="journal-form">
+            <div className="journal-form" onChange={clearError}>
                 <label>
                     <span className="basic-label">
                         <span className="req">* </span>{t('journal_form_name_label')}:
@@ -112,8 +113,10 @@ export default function JournalForm({
                         placeholder={t('journal_form_name_p')}
                         value={local.title}
                         onChange={e => handleChange({ title: e.target.value })}
+                        {...fieldProps('title')}
                     />
                 </label>
+                {errorBelow('title')}
 
                 <label>
                     <span className="basic-label">{t('journal_form_brew_label')}:</span>
@@ -177,7 +180,7 @@ export default function JournalForm({
 
                 <RichToolbar
                     value={local.content}
-                    setValue={v => handleChange({ content: v })}
+                    setValue={v => { clearError(); handleChange({ content: v }) }}
                     textareaRef={textareaRef}
                 />
                 <label>
@@ -189,8 +192,10 @@ export default function JournalForm({
                         placeholder={t('journal_form_notes_p')}
                         value={local.content}
                         onChange={e => handleChange({ content: e.target.value })}
+                        {...fieldProps('content')}
                     />
                 </label>
+                {errorBelow('content')}
 
                 <div className="journal-actions">
                     <button className="btn btn-quick" onClick={handleSubmit}>

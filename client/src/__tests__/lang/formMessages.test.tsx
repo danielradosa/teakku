@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { fireEvent, render, screen } from '@testing-library/react'
 import JournalForm from '@/components/journal/JournalForm'
 import PresetForm from '@/components/brew/PresetForm'
+import NewSessionForm from '@/components/brew/NewSessionForm'
 import PresetEditForm from '@/components/brew/PresetEditForm'
 import TeaForm from '@/components/tea/TeaForm'
 import type { Preset } from '@/types/Brew'
@@ -33,42 +34,70 @@ const preset: Preset = {
     deleted_at: null,
 }
 
-let alert: ReturnType<typeof vi.fn>
-
 beforeEach(async () => {
-    alert = vi.fn()
-    vi.stubGlobal('alert', alert)
     await switchToMarkerLanguage()
 })
 
 afterEach(async () => {
-    vi.unstubAllGlobals()
     await switchToEnglish()
 })
 
-describe('alert messages', () => {
-    it('every alert() in the app takes its text from the language files', () => {
-        const fixed = sourceFiles(SRC).flatMap(file =>
+/** The one message shown, the field it belongs to, and whether that field has the focus. */
+function shownError() {
+    const message = screen.getByRole('alert')
+    const field = document.querySelector(`[aria-describedby="${message.id}"]`) as HTMLInputElement
+    return { message: message.textContent, invalid: field.getAttribute('aria-invalid'), focused: field === document.activeElement, field }
+}
+
+describe('form messages', () => {
+    it('the app opens no browser pop-up', () => {
+        const popups = sourceFiles(SRC).flatMap(file =>
             readFileSync(file, 'utf8')
                 .split('\n')
                 .map((line, i) => ({ where: `${relative(SRC, file)}:${i + 1}`, line: line.trim() }))
-                .filter(({ line }) => /\balert\(/.test(line) && !/\balert\(\s*(`\$\{)?t\(/.test(line)))
+                .filter(({ line }) => /(?<![\w.])(window\.)?(alert|confirm|prompt)\(/.test(line)))
 
-        expect(fixed).toEqual([])
+        expect(popups).toEqual([])
     })
 
-    it('JournalForm: a journal without title or content', () => {
-        render(<JournalForm journal={null} onSubmit={() => {}} />)
-        fireEvent.click(screen.getByRole('button', { name: marker('journal_add_btn') }))
+    it('JournalForm: first the title, then the notes, each at its own field', () => {
+        const onSubmit = vi.fn()
+        render(<JournalForm journal={null} onSubmit={onSubmit} />)
+        const add = () => fireEvent.click(screen.getByRole('button', { name: marker('journal_add_btn') }))
 
-        expect(alert).toHaveBeenCalledWith(marker('journal_alert_title_content'))
+        add()
+        expect(shownError()).toMatchObject({ message: marker('journal_alert_title'), invalid: 'true', focused: true })
+        const title = shownError().field
+        fireEvent.change(title, { target: { value: 'Morning cup' } })
+        expect(screen.queryByRole('alert')).toBeNull()
+
+        add()
+        expect(shownError()).toMatchObject({ message: marker('journal_alert_content'), invalid: 'true', focused: true })
+        expect(shownError().field.tagName).toBe('TEXTAREA')
+        expect(title).not.toHaveAttribute('aria-invalid')
+        expect(onSubmit).not.toHaveBeenCalled()
     })
 
     it('TeaForm: a tea without a name', () => {
-        render(<TeaForm tea={null} onChange={() => {}} onSubmit={() => {}} />)
+        const onSubmit = vi.fn()
+        render(<TeaForm tea={null} onChange={() => {}} onSubmit={onSubmit} />)
         fireEvent.click(screen.getByRole('button', { name: marker('teas_add_tea_btn') }))
 
-        expect(alert).toHaveBeenCalledWith(marker('tea_alert_name_required'))
+        expect(shownError()).toMatchObject({ message: marker('tea_alert_name_required'), focused: true })
+        expect(shownError().field).toHaveAttribute('placeholder', marker('teas_form_name_p'))
+        expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it('NewSessionForm: no tea chosen', () => {
+        const onStart = vi.fn()
+        render(
+            <NewSessionForm teas={[]} presets={[]} activeBrewId={null} activePresetId={null} onStart={onStart} onClose={() => {}} reportLive={() => {}} />
+        )
+        fireEvent.click(screen.getByRole('button', { name: marker('session_start_btn') }))
+
+        expect(shownError()).toMatchObject({ message: marker('session_alert_tea_select'), focused: true })
+        expect(shownError().field.tagName).toBe('SELECT')
+        expect(onStart).not.toHaveBeenCalled()
     })
 
     it('PresetForm and PresetEditForm: each check of a preset', () => {
@@ -90,11 +119,10 @@ describe('alert messages', () => {
                 fireEvent.change(name, { target: { value: values.name } })
                 fireEvent.change(amount, { target: { value: values.amount } })
                 fireEvent.change(times, { target: { value: values.times } })
-                alert.mockClear()
                 // The submit event itself: the checks run in the handler, past the browser's own.
                 fireEvent.submit(container.querySelector('form')!)
 
-                expect(alert.mock.calls).toEqual([[message]])
+                expect(shownError()).toMatchObject({ message, focused: true })
                 unmount()
             }
         }

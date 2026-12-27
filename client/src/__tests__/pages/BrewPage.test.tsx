@@ -5,7 +5,7 @@ import type { Preset } from '@/types/Brew'
 import type { Tea } from '@/types/Tea'
 import { marker, switchToEnglish, switchToMarkerLanguage } from '@/__tests__/support/markerLanguage'
 
-const toast = vi.hoisted(() => ({ success: vi.fn() }))
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('react-hot-toast', () => ({ default: toast }))
 
 const auth = vi.hoisted(() => ({ getSession: vi.fn(), onAuthStateChange: vi.fn(), signOut: vi.fn() }))
@@ -639,7 +639,7 @@ describe('the screen wake lock during a countdown', () => {
 })
 
 describe('making a preset from a brew', () => {
-    it('alerts in the language files\' words when the brew\'s tea is gone', async () => {
+    it('says in the language files\' words when the brew\'s tea is gone', async () => {
         localStorage.setItem('brews', JSON.stringify([{
             id: 'brew-1',
             teaId: 'tea-gone',
@@ -648,23 +648,21 @@ describe('making a preset from a brew', () => {
             updated_at: '2026-11-13T09:00:00Z',
             deleted_at: null,
         }]))
-        const alert = vi.fn()
-        vi.stubGlobal('alert', alert)
+        toast.error.mockClear()
         try {
             const { BrewPage } = await loadApp()
             render(<BrewPage />)
             const copyButton = () => document.querySelector('.brew-item .bx-copy')!.closest('button')!
 
             fireEvent.click(copyButton())
-            expect(alert.mock.calls).toEqual([['Tea not found for this brew']])
+            expect(toast.error.mock.calls).toEqual([['Tea not found for this brew']])
 
             await act(async () => { await switchToMarkerLanguage() })
-            alert.mockClear()
+            toast.error.mockClear()
             fireEvent.click(copyButton())
-            expect(alert.mock.calls).toEqual([[marker('brew_alert_tea_not_found')]])
+            expect(toast.error.mock.calls).toEqual([[marker('brew_alert_tea_not_found')]])
         } finally {
             await act(async () => { await switchToEnglish() })
-            vi.unstubAllGlobals()
         }
     })
 })
@@ -685,7 +683,7 @@ describe('pages of the brew list', () => {
         const items = () => Array.from(document.querySelectorAll('.recent-sessions .brew-item'), el => el.textContent ?? '')
         const recent = within(document.querySelector('.recent-sessions') as HTMLElement)
 
-        fireEvent.click(recent.getByRole('button', { name: 'Next' }))
+        fireEvent.click(recent.getByRole('button', { name: 'next' }))
         expect(items()).toEqual([expect.stringContaining('107s'), expect.stringContaining('108s')])
 
         startSession()

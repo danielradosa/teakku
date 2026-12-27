@@ -218,6 +218,9 @@ describe('TeaProfilesPage pages', () => {
         goNext()
         expect(names()).toEqual(['Tea 7', 'Tea 8'])
 
+        fireEvent.click(screen.getByRole('button', { name: i18n.t('teas_add_new') }))
+        const content = document.querySelector('.tea-content')!
+        expect(content).toHaveClass('adding')
         const form = document.querySelector('.new-tea') as HTMLElement
         fireEvent.change(within(form).getByPlaceholderText(i18n.t('teas_form_name_p')), { target: { value: 'Shou Mei' } })
         fireEvent.change(within(form).getAllByRole('combobox')[0], { target: { value: 'white' } })
@@ -227,5 +230,6 @@ describe('TeaProfilesPage pages', () => {
 
         expect(names()).toHaveLength(6)
         expect(names()[0]).toBe('Shou Mei')
+        expect(content).not.toHaveClass('adding')
     })
 })

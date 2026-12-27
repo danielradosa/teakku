@@ -124,7 +124,7 @@ small {
 
 .sidebar a[aria-current="page"].btn-sidebar {
     background-color: var(--brand-primary);
-    color: var(--text-color-light);
+    color: var(--nav-text-color);
     font-weight: 600;
 }
 
@@ -136,8 +136,14 @@ small {
     background-color: var(--brand-secondary-light);
 }
 
+.main-header .btn-action {
+    background-color: var(--nav-button-bg);
+    color: var(--nav-button-color);
+}
+
 .btn-sidebar {
     background-color: var(--brand-primary-light);
+    color: var(--nav-link-color);
 }
 
 .btn-quick {
@@ -368,4 +374,64 @@ small {
 
 .synced-at {
     color: var(--brand-primary);
+}
+
+.sidebar .synced-at {
+    color: var(--nav-status-color);
+}
+
+/* Base values that responsive.css changes on phones stand here, not in
+   index.css: index.css comes after it and would win. */
+
+/* Keeps a list's heading clear of the sticky header when a page change scrolls to it. */
+.list-heading {
+    scroll-margin-top: 71px;
+}
+
+/* Opens the new-tea and new-journal forms; phones only. */
+.add-toggle {
+    display: none;
+}
+
+/* A message under the form field it is about (hooks/useFieldError.tsx). */
+.field-error {
+    width: 100%;
+    margin-top: -4px;
+    padding-left: 8px;
+    font-size: 13px;
+    color: var(--error-text-color);
+}
+
+[aria-invalid="true"] {
+    border-color: var(--error-text-color);
+    scroll-margin-top: 100px;
+}
+
+.confirm-dialog {
+    margin: auto;
+    width: min(400px, calc(100vw - 32px));
+    border: none;
+    border-radius: 8px;
+    background: var(--surface-color);
+    color: var(--text-color);
+    box-shadow: var(--shadow-container);
+}
+
+.confirm-dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+}
+
+.confirm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
 }

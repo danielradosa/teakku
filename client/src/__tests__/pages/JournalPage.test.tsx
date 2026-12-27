@@ -265,7 +265,27 @@ describe('JournalPage pages', () => {
     it('stays on its page when an entry on it is deleted', async () => {
         const item = screen.getByText('entry 7').closest('li') as HTMLElement
         fireEvent.click(item.querySelector('.btn-danger') as HTMLElement)
+        expect(titles()).toEqual(['entry 7', 'entry 8'])
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: i18n.t('delete') }))
         await settle()
         expect(titles()).toEqual(['entry 8'])
+    })
+
+    it('opens the new-entry form from its phone button, and closes it once an entry is added', async () => {
+        const content = document.querySelector('.journal-content')!
+        const open = screen.getByRole('button', { name: i18n.t('journal_add_new') })
+        expect(open).toHaveAttribute('aria-expanded', 'false')
+        expect(content).not.toHaveClass('adding')
+
+        fireEvent.click(open)
+        expect(content).toHaveClass('adding')
+        expect(screen.getByRole('button', { name: i18n.t('general_close_form') })).toHaveAttribute('aria-expanded', 'true')
+
+        // A form that was not accepted stays open.
+        fireEvent.click(newJournalForm().getByRole('button', { name: i18n.t('journal_add_btn') }))
+        expect(content).toHaveClass('adding')
+
+        await addJournal()
+        expect(content).not.toHaveClass('adding')
     })
 })

@@ -10,17 +10,11 @@ const teas: Tea[] = [
 
 function setup() {
     const onSubmit = vi.fn()
-    const alert = vi.fn()
-    vi.stubGlobal('alert', alert)
     const { container, unmount } = render(<PresetForm teas={teas} onSubmit={onSubmit} />)
     const [name, amount, times] = [...container.querySelectorAll('input')]
     const [teaSelect] = [...container.querySelectorAll('select')]
-    return { user: userEvent.setup(), onSubmit, alert, container, unmount, name, amount, times, teaSelect }
+    return { user: userEvent.setup(), onSubmit, container, unmount, name, amount, times, teaSelect }
 }
-
-afterEach(() => {
-    vi.unstubAllGlobals()
-})
 
 describe('PresetForm', () => {
     it('is a form whose button submits it', () => {
@@ -31,14 +25,14 @@ describe('PresetForm', () => {
     })
 
     it('adds the preset on Enter in a field, and empties the form', async () => {
-        const { user, onSubmit, alert, name, amount, times } = setup()
+        const { user, onSubmit, name, amount, times } = setup()
 
         await user.type(name, 'Morning')
         await user.clear(amount)
         await user.type(amount, '3')
         await user.type(times, '5, 10, 15{Enter}')
 
-        expect(alert).not.toHaveBeenCalled()
+        expect(screen.queryByRole('alert')).toBeNull()
         expect(onSubmit.mock.calls).toEqual([[{
             name: 'Morning',
             teaId: undefined,
@@ -66,10 +60,10 @@ describe('PresetForm', () => {
         }]])
     })
 
-    it('adds nothing, and shows no alert, while a required field is empty: the browser stops the submit', async () => {
+    it('adds nothing, and shows no message of its own, while a required field is empty: the browser stops the submit', async () => {
         for (const empty of ['name', 'amount', 'times'] as const) {
             const fields = setup()
-            const { user, onSubmit, alert, name, amount, times } = fields
+            const { user, onSubmit, name, amount, times } = fields
             if (empty !== 'name') await user.type(name, 'Morning')
             await user.clear(amount)
             if (empty !== 'amount') await user.type(amount, '1')
@@ -78,28 +72,31 @@ describe('PresetForm', () => {
             await user.click(screen.getByRole('button', { name: /add preset/ }))
             await user.type(empty === 'times' ? name : times, '{Enter}')
 
-            expect({ empty, added: onSubmit.mock.calls.length, alerted: alert.mock.calls.length, valid: fields[empty].validity.valid })
-                .toEqual({ empty, added: 0, alerted: 0, valid: false })
+            expect({ empty, added: onSubmit.mock.calls.length, messages: screen.queryAllByRole('alert').length, valid: fields[empty].validity.valid })
+                .toEqual({ empty, added: 0, messages: 0, valid: false })
             fields.unmount()
-            vi.unstubAllGlobals()
         }
     })
 
     it('still runs its own checks on what the browser lets through', async () => {
-        const { user, onSubmit, alert, name, amount, times } = setup()
+        const { user, onSubmit, name, amount, times } = setup()
 
         await user.type(name, '   ')
         await user.type(times, '10')
         await user.click(screen.getByRole('button', { name: /add preset/ }))
-        expect(alert.mock.calls).toEqual([['Name required']])
+        expect(screen.getByRole('alert')).toHaveTextContent('Name required')
+        expect(name).toHaveFocus()
+        expect(name).toHaveAccessibleDescription('Name required')
 
-        alert.mockClear()
         await user.clear(name)
         await user.type(name, 'Morning')
+        expect(screen.queryByRole('alert')).toBeNull()
+        expect(name).not.toHaveAttribute('aria-invalid')
         await user.clear(amount)
         await user.type(amount, '2')
         await user.click(screen.getByRole('button', { name: /add preset/ }))
-        expect(alert.mock.calls).toEqual([['Number of times must match infusion amount']])
+        expect(screen.getByRole('alert')).toHaveTextContent('Number of times must match infusion amount')
+        expect(times).toHaveFocus()
         expect(onSubmit).not.toHaveBeenCalled()
     })
 })

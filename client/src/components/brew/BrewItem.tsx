@@ -1,3 +1,4 @@
+import DeleteButton from '@/components/DeleteButton'
 import type { Brew, Preset } from '@/types/Brew'
 import type { Tea } from '@/types/Tea'
 import { t } from 'i18next'
@@ -77,9 +78,11 @@ export default function BrewItem({
                 <button className="btn btn-quick" onClick={() => onToPreset(brew)} aria-label={t('brew_to_preset_aria')}>
                     <i className="bxr bx-copy" />
                 </button>
-                <button className="btn btn-danger" onClick={() => onDelete(brew.id)} aria-label={t('brew_delete_aria')}>
-                    <i className="bxr bx-trash" />
-                </button>
+                <DeleteButton
+                    label={t('brew_delete_aria')}
+                    question={t('confirm_delete_brew', { name: tea?.name ?? t('journal_unknown_tea') })}
+                    onDelete={() => onDelete(brew.id)}
+                />
             </div>
         </li>
     )

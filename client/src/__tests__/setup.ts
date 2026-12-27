@@ -9,6 +9,19 @@ if (typeof globalThis.localStorage === 'undefined' && 'jsdom' in globalThis) {
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: domWindow.localStorage })
 }
 
+// jsdom has the dialog element but neither showModal() nor close().
+if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
+    HTMLDialogElement.prototype.showModal = function () {
+        this.open = true
+        this.querySelector<HTMLElement>('button')?.focus()
+    }
+    HTMLDialogElement.prototype.close = function () {
+        if (!this.open) return
+        this.open = false
+        this.dispatchEvent(new Event('close'))
+    }
+}
+
 afterEach(() => {
     cleanup()
 })

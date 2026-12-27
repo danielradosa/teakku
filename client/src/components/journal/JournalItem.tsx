@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DeleteButton from '@/components/DeleteButton'
 import MdDisplay from '@/components/MdDisplay'
 import type { Journal } from '@/types/Journal'
 import type { Tea } from '@/types/Tea'
@@ -95,7 +96,11 @@ export default function JournalItem({ journal, tea, getBrewName, onEdit, onDelet
 
             <div className="journal-actions">
                 <button className="btn btn-info" onClick={() => onEdit(journal)} aria-label={t('journals_edit')}><i className="bxr bx-edit" /></button>
-                <button className="btn btn-danger" onClick={() => onDelete(journal.id)} aria-label={t('journal_delete_aria')}><i className="bxr bx-trash" /></button>
+                <DeleteButton
+                    label={t('journal_delete_aria')}
+                    question={t('confirm_delete', { name: journal.title })}
+                    onDelete={() => onDelete(journal.id)}
+                />
             </div>
         </li>
     )

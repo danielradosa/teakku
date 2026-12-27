@@ -40,6 +40,8 @@ export default function TeaProfilesPage() {
     const [search, setSearch] = useState('')
     // A tea just added is on the list's first page, so the list goes back to it.
     const [addedCount, setAddedCount] = useState(0)
+    // On phones the form for a new record stays behind a button, so the list comes first (responsive.css).
+    const [adding, setAdding] = useState(false)
 
     const filteredTeas = useMemo(() => {
         return [...teas]
@@ -52,6 +54,14 @@ export default function TeaProfilesPage() {
             )
     }, [teas, typeFilter, yearFilter, search])
 
+    const handleAdd = (tea: Parameters<typeof addTea>[0]) => {
+        addTea(tea)
+        setAddedCount(count => count + 1)
+        setAdding(false)
+        // The form closes above the list on phones: show the list from its start.
+        if (window.innerWidth <= 860) window.scrollTo({ top: 0 })
+    }
+
     return (
         <section className="page-wrap tea-page">
             <header className="page-header">
@@ -59,7 +69,7 @@ export default function TeaProfilesPage() {
                 <p className="subtitle">{t('teas_subtitle')} 🍵</p>
             </header>
 
-            <div className="tea-content">
+            <div className={`tea-content ${adding ? 'adding' : ''}`}>
                 <TeaFilters
                     teas={teas}
                     typeFilter={typeFilter}
@@ -71,6 +81,16 @@ export default function TeaProfilesPage() {
                     showFilters={showFilters}
                     toggleFilters={toggleFilters}
                 />
+
+                <button
+                    type="button"
+                    className="btn btn-quick add-toggle"
+                    aria-expanded={adding}
+                    onClick={() => setAdding(open => !open)}
+                >
+                    <i className={`bxr ${adding ? 'bx-block' : 'bx-plus'}`} />
+                    {adding ? t('general_close_form') : t('teas_add_new')}
+                </button>
 
                 <TeaList
                     teas={filteredTeas}
@@ -97,7 +117,7 @@ export default function TeaProfilesPage() {
                 <TeaForm
                     tea={null}
                     onChange={() => { }}
-                    onSubmit={tea => { addTea(tea); setAddedCount(count => count + 1) }}
+                    onSubmit={handleAdd}
                     isEditing={false}
                 />
             </div>

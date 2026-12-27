@@ -21,6 +21,8 @@ Same brand colors (`#bdb695` warm tan, `#898565` deeper olive), different machin
 | `--bg-color` | `#fff` | app background |
 | `--text-color` | `rgba(0,0,0,0.88)` | body text |
 | `--text-color-light` | `rgba(255,255,255,0.88)` | text on dark backgrounds |
+| `--nav-text-color`, `--nav-link-color`, `--nav-button-color` on `--nav-button-bg`, `--nav-status-color` | per theme | text of the logo and current page, side panel links, top bar buttons, sync line; at least 4.5 to 1 in every theme (`styles/themes.test.ts`) |
+| `--error-text-color` | `#b03a3a` | form messages; `--danger-color` is a button background and too pale for text in some themes |
 | `--success` / `--danger` / `--info` | `#24be33` / `#ed1244` / `#3239ff` | semantic |
 | `--shadow-container` | `-2px 4px 16px #20212128` | the one shadow, used everywhere |
 
@@ -80,6 +82,7 @@ Single breakpoint: **`max-width: 860px`**. Below it:
 - Main margin-left is reset to 0.
 - `.hide-mobile` hides desktop-only items (Home, Settings, Account links go behind a `MobileMoreLinks` drawer that slides up from the dock).
 - `.hide-desktop` is its inverse — hidden on desktop, shown on mobile.
+- Teas and Journal show the list first; the form for a new record opens from a full-width `.add-toggle` button above it.
 - Filter bars become sticky with `backdrop-filter: blur(16px)` for a frosted-glass effect over scrolled content.
 - Tea/journal items flip to `column-reverse` (image/preview on top, actions below).
 - Action button rows become `sticky bottom: 90px` so they hover above the dock.
@@ -93,7 +96,7 @@ The `.btn` class is the base — `flex`, `align-items: center`, `gap: 5px`, `pad
 | Class | Color | Purpose |
 |---|---|---|
 | `.btn-action` | brand-secondary-light | header CTAs, generic actions |
-| `.btn-sidebar` | brand-primary-light | sidebar links |
+| `.btn-sidebar` | brand-primary-light | sidebar links; at least 44px high on mobile |
 | `.btn-quick` | success-color | positive primary CTA |
 | `.btn-danger` | danger-color | destructive |
 | `.btn-info` | info-color | info CTAs |
@@ -111,6 +114,8 @@ The `.btn` class is the base — `flex`, `align-items: center`, `gap: 5px`, `pad
 - Form rows are stacked: `display: flex; flex-direction: column; gap: 10px`, with `input/select/textarea { width: 100% }`.
 - Placeholders: `var(--placeholder-color)` (light gray, themed).
 - Required-field marker: red asterisk via `.req`.
+- Messages: `.field-error` (`13px`, `--error-text-color`) right under the field, never a browser pop-up (`hooks/useFieldError.tsx`).
+- Deletes ask first in `.confirm-dialog`, a native `<dialog>` of at most 400px: the question, "This can't be undone.", cancel (`.btn-ghost`) and delete (`.btn-danger`).
 - Labels above inputs: `.basic-label` (`13px`, `margin-left: 8px`).
 
 ### Cards / sections

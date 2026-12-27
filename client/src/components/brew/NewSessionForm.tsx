@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import BrewTimer from '@/components/brew/BrewTimer'
+import { useFieldError } from '@/hooks/useFieldError'
 import type { Preset } from '@/types/Brew'
 import type { Tea } from '@/types/Tea'
 import { t } from 'i18next'
@@ -26,8 +27,10 @@ export default function NewSessionForm({
     const [selectedTeaId, setSelectedTeaId] = useState('')
     const [selectedPresetId, setSelectedPresetId] = useState('')
 
+    const { showError, clearError, fieldProps, errorBelow } = useFieldError<'tea'>()
+
     const handleStart = () => {
-        if (!selectedTeaId) return alert(`${t('session_alert_tea_select')}`)
+        if (!selectedTeaId) return showError('tea', 'session_alert_tea_select')
         onStart(selectedTeaId, selectedPresetId || undefined)
     }
 
@@ -40,13 +43,14 @@ export default function NewSessionForm({
         <section className="quick-actions new-sesion">
             <div>
                 <h2>{t('session_start_title')}</h2>
-                <div className='brew-main-actions'>
+                <div className='brew-main-actions' onChange={clearError}>
                     <label>
                         <span className="basic-label"><span className='req'>* </span>{t('session_select_tea')}:</span>
                         <div className="select-wrap">
                             <select
                                 value={selectedTeaId}
                                 onChange={e => setSelectedTeaId(e.target.value)}
+                                {...fieldProps('tea')}
                             >
                                 <option value="">-</option>
                                 {teas.map(tea => (
@@ -56,6 +60,7 @@ export default function NewSessionForm({
                             <span className='arr-down'></span>
                         </div>
                     </label>
+                    {errorBelow('tea')}
                     <label>
                         <span className="basic-label">{t('session_select_preset')}:</span>
                         <div className="select-wrap">
