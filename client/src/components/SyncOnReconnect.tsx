@@ -88,8 +88,8 @@ function SyncOnReconnect() {
             alignItems: 'center',
         }}>
             <small className='synced-at'>
-                {status === 'offline' && `❌ ${t('sidebar_connection_lost')}`}
-                {status === 'online' && `🌐 ${t('sidebar_connection_back')}`}
+                {status === 'offline' && t('sidebar_connection_lost')}
+                {status === 'online' && t('sidebar_connection_back')}
             </small>
         </div>
     )

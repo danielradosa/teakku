@@ -24,7 +24,7 @@ Same brand colors (`#bdb695` warm tan, `#898565` deeper olive), different machin
 | `--success` / `--danger` / `--info` | `#24be33` / `#ed1244` / `#3239ff` | semantic |
 | `--shadow-container` | `-2px 4px 16px #20212128` | the one shadow, used everywhere |
 
-**Mood:** calm, earthy, matcha-tea palette. Warm beige > cool gray. Round corners. Soft shadows. Emoji are part of the visual language (🍵 🍃 ⏱️ 📔 ⚙️ 👨🏻‍🔧 ⏳ ✅) — they live in nav labels and toasts. Don't strip them.
+**Mood:** calm, earthy, matcha-tea palette. Warm beige > cool gray. Round corners. Soft shadows. The top bar's buttons, the side panel (its sync line included) and its phone menu are plain words, no emoji or icons (Daniel, 2026-12-27). The 🍵 stays in the logo and in page subtitles, and emoji stay in empty states and toasts.
 
 ---
 

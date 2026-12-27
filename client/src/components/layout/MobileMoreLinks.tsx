@@ -13,15 +13,15 @@ const MobileMoreLinks = () => {
     const [show, setShow] = useState(false)
 
     const hiddenLinks: HiddenLink[] = [
-        { to: '/', label: '🏠 ' + t('sidebar_link_home') },
-        { to: '/account', label: '👨🏻‍🔧 ' + t('sidebar_link_account') },
-        { to: '/settings', label: '⚙️ ' + t('sidebar_link_settings') },
+        { to: '/', label: t('sidebar_link_home') },
+        { to: '/account', label: t('sidebar_link_account') },
+        { to: '/settings', label: t('sidebar_link_settings') },
     ]
 
     return (
         <div className="mobile-more-links hide-desktop">
-            <button className="btn btn-sidebar" onClick={() => setShow(prev => !prev)}>
-                {show ? `⬇️ ${t('sidebar_link_less')}` : `⬆️ ${t('sidebar_link_more')}`}
+            <button className="btn btn-sidebar" aria-expanded={show} onClick={() => setShow(prev => !prev)}>
+                {show ? t('sidebar_link_less') : t('sidebar_link_more')}
             </button>
             {show && (
                 <div className="more-links">

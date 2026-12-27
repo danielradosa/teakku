@@ -31,13 +31,13 @@ function DesktopNav() {
             </div>
             <nav>
                 <Link to="/brews">
-                    <button className="btn btn-action">⏳ {t('nav_link_start_brew')}</button>
+                    <button className="btn btn-action">{t('nav_link_start_brew')}</button>
                 </Link>
                 <Link to="/journal">
-                    <button className="btn btn-action">📔 {t('nav_link_journal')}</button>
+                    <button className="btn btn-action">{t('nav_link_journal')}</button>
                 </Link>
                 <button className="btn btn-action logout-btn" onClick={handleLogout}>
-                    &larr; {t('nav_logout_btn')}
+                    {t('nav_logout_btn')}
                 </button>
             </nav>
         </header>
