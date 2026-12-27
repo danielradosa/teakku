@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react'
-import InfiniteScroll from 'react-infinite-scroll-component'
+import Pagination from '@/components/Pagination'
 import BrewItem from '@/components/brew/BrewItem'
+import { usePagination } from '@/hooks/usePagination'
+import { newestStartedFirst } from '@/helpers/addedOrder'
 import type { Brew, Preset } from '@/types/Brew'
 import type { Tea } from '@/types/Tea'
 import { t } from 'i18next'
 
 interface BrewListProps {
     brews: Brew[]
-    orderedBrews: Brew[]
+    /** The brews the filters let through. */
+    filteredBrews: Brew[]
+    /** Changes when the list should start again from page 1. */
+    resetKey?: string
     teas: Tea[]
     presets: Preset[]
     activeBrewId: string | null
@@ -20,7 +24,8 @@ interface BrewListProps {
 
 export default function BrewList({
     brews,
-    orderedBrews,
+    filteredBrews,
+    resetKey,
     teas,
     presets,
     activeBrewId,
@@ -30,46 +35,16 @@ export default function BrewList({
     onToPreset,
     onDelete,
 }: BrewListProps) {
-    const batchSize = 6
-    const [brewItemsToShow, setBrewItemsToShow] = useState(batchSize)
-
-    useEffect(() => {
-        // Auto-fill the list until it becomes scrollable, so InfiniteScroll has
-        // something to react to. Bounded so a tiny viewport can't loop forever.
-        let cancelled = false
-        let iterations = 0
-        const ensureScrollable = () => {
-            if (cancelled || iterations++ > 50) return
-            const ul = document.querySelector('.brew-list')
-            if (!ul) return
-            const rect = ul.getBoundingClientRect()
-            if (rect.bottom < window.innerHeight && brewItemsToShow < orderedBrews.length) {
-                setBrewItemsToShow(prev => Math.min(prev + 1, orderedBrews.length))
-                requestAnimationFrame(ensureScrollable)
-            }
-        }
-        const raf = requestAnimationFrame(ensureScrollable)
-        return () => {
-            cancelled = true
-            cancelAnimationFrame(raf)
-        }
-    }, [brewItemsToShow, brews, orderedBrews.length])
-
-    const fetchMoreBrews = () => setBrewItemsToShow(prev => prev + batchSize)
+    const sortedBrews = [...filteredBrews].sort(newestStartedFirst)
+    const { pageItems, headingRef, ...paging } = usePagination(sortedBrews, resetKey)
 
     return (
         <section className="recent-sessions">
-            <h2>{t('brews_recent_title')}</h2>
-            {brews.length > 0 ? (
-                <InfiniteScroll
-                    dataLength={Math.min(brewItemsToShow, orderedBrews.length)}
-                    next={fetchMoreBrews}
-                    hasMore={brewItemsToShow < orderedBrews.length}
-                    loader={<div>{t('general_loading_more')}</div>}
-                    endMessage={<div>{t('brews_no_more')}</div>}
-                >
+            <h2 ref={headingRef} className="list-heading">{t('brews_recent_title')}</h2>
+            {sortedBrews.length > 0 ? (
+                <>
                     <ul className="brew-list">
-                        {orderedBrews.slice(0, brewItemsToShow).map(brew => (
+                        {pageItems.map(brew => (
                             <BrewItem
                                 key={brew.id}
                                 brew={brew}
@@ -84,9 +59,10 @@ export default function BrewList({
                             />
                         ))}
                     </ul>
-                </InfiniteScroll>
+                    <Pagination {...paging} label={t('brews_recent_title')} />
+                </>
             ) : (
-                <p style={{ marginTop: 8 }}>{t('brews_no_yet')}</p>
+                <p style={{ marginTop: 8 }}>{t(brews.length > 0 ? 'general_no_matches' : 'brews_no_yet')}</p>
             )}
         </section>
     )

@@ -255,6 +255,18 @@ header .logo a {
   margin-top: 10px;
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Keeps a list's heading clear of the sticky header when a page change scrolls to it. */
+.list-heading {
+  scroll-margin-top: 71px;
+}
+
 .tea-item,
 .journal-item,
 .brew-item,

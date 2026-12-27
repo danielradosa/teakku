@@ -8,7 +8,7 @@ Vitest + Testing Library. Runs in jsdom.
 - **Naming:** `*.test.ts` for unit tests (pure functions, stores), `*.test.tsx` for component tests.
 - **Imports:** use `@/` aliases inside tests — they're configured in `vitest.config.ts` to match the app.
 - **Globals:** `describe`, `it`, `expect`, `vi` are global (set via `globals: true`). No imports needed.
-- **Shared support:** `support/` holds what several files use: the fake server (below), the marker language (last section), the records and input orders of the list-order tests (`addedOrder.ts`), and the filter-panel toggle tests the Teas, Journal and Brews filter files run (`filterToggle.ts`, `describeFilterToggle`).
+- **Shared support:** `support/` holds what several files use: the fake server (below), the marker language (last section), the records and input orders of the list-order tests (`addedOrder.ts`), the paging tests' dates and buttons (`longList.ts`), and the filter-panel toggle tests the Teas, Journal and Brews filter files run (`filterToggle.ts`, `describeFilterToggle`).
 
 ## Running
 

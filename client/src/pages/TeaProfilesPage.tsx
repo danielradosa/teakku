@@ -38,8 +38,10 @@ export default function TeaProfilesPage() {
     const [typeFilter, setTypeFilter] = useState('')
     const [yearFilter, setYearFilter] = useState('')
     const [search, setSearch] = useState('')
+    // A tea just added is on the list's first page, so the list goes back to it.
+    const [addedCount, setAddedCount] = useState(0)
 
-    const orderedTeas = useMemo(() => {
+    const filteredTeas = useMemo(() => {
         return [...teas]
             .filter(tea =>
                 (!typeFilter || tea.type === typeFilter) &&
@@ -48,7 +50,6 @@ export default function TeaProfilesPage() {
                     tea.name.toLowerCase().includes(search.toLowerCase()) ||
                     tea.type.toLowerCase().includes(search.toLowerCase()))
             )
-            .reverse()
     }, [teas, typeFilter, yearFilter, search])
 
     return (
@@ -72,7 +73,9 @@ export default function TeaProfilesPage() {
                 />
 
                 <TeaList
-                    teas={orderedTeas}
+                    teas={filteredTeas}
+                    total={teas.length}
+                    resetKey={JSON.stringify([typeFilter, yearFilter, search, addedCount])}
                     deleteTea={(id: string) => {
                         deleteTea(id)
                         if (editingTea?.id === id) setEditingTea(null)
@@ -94,7 +97,7 @@ export default function TeaProfilesPage() {
                 <TeaForm
                     tea={null}
                     onChange={() => { }}
-                    onSubmit={addTea}
+                    onSubmit={tea => { addTea(tea); setAddedCount(count => count + 1) }}
                     isEditing={false}
                 />
             </div>

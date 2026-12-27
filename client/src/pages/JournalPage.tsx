@@ -44,8 +44,10 @@ export default function JournalPage() {
     const [typeFilter, setTypeFilter] = useState('')
     const [ratingFilter, setRatingFilter] = useState<number | ''>('')
     const [search, setSearch] = useState('')
+    // An entry just added is on the list's first page, so the list goes back to it.
+    const [addedCount, setAddedCount] = useState(0)
 
-    const orderedJournals = useMemo(() => {
+    const filteredJournals = useMemo(() => {
         return [...journals]
             .filter(journal => {
                 const tea = teas.find(t => t.id === journal.teaId)
@@ -59,7 +61,6 @@ export default function JournalPage() {
                     )
                 )
             })
-            .reverse()
     }, [journals, teas, typeFilter, ratingFilter, search])
 
     return (
@@ -84,7 +85,9 @@ export default function JournalPage() {
                 />
 
                 <JournalList
-                    journals={orderedJournals}
+                    journals={filteredJournals}
+                    total={journals.length}
+                    resetKey={JSON.stringify([typeFilter, ratingFilter, search, addedCount])}
                     teas={teas}
                     brews={brews}
                     presets={presets}
@@ -115,7 +118,7 @@ export default function JournalPage() {
                     key="new-journal"
                     journal={null}
                     onChange={() => { }}
-                    onSubmit={addJournal}
+                    onSubmit={journal => { addJournal(journal); setAddedCount(count => count + 1) }}
                     isEditing={false}
                     teas={teas}
                     brews={brews}

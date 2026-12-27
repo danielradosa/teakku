@@ -12,6 +12,7 @@ import { useJournalsStore } from '@/stores/useJournalsStore'
 import type { Tea } from '@/types/Tea'
 import type { Brew } from '@/types/Brew'
 import type { Journal } from '@/types/Journal'
+import { daysNewestFirst, goNext } from '@/__tests__/support/longList'
 
 vi.mock('@/utils/supa', async () => ({
     default: (await import('@/__tests__/support/fakeSupabase')).fakeSupabase.client,
@@ -237,5 +238,34 @@ describe('JournalPage: the rating the journal form submits (none, or a whole num
         await act(() => useJournalsStore.getState().syncJournals())
         expect(useJournalsStore.getState().journals[0].rating).toBeNull()
         expect(storedJournals()[0].rating).toBeNull()
+    })
+})
+
+describe('JournalPage pages', () => {
+    const titles = () => Array.from(document.querySelectorAll('.journal-item strong:first-child'), el => el.textContent)
+
+    beforeEach(() => {
+        given(daysNewestFirst(8).map((date, i) => journal(`entry ${i + 1}`, { dateAdded: date, updated_at: date })))
+        render(<JournalPage />)
+        goNext()
+        expect(titles()).toEqual(['entry 7', 'entry 8'])
+    })
+
+    it('goes back to the first page, where the entry just added is', async () => {
+        await addJournal({ title: 'Evening cup' })
+        expect(titles()).toHaveLength(6)
+        expect(titles()[0]).toBe('Evening cup')
+    })
+
+    it('goes back to the first page when the search changes', () => {
+        fireEvent.change(screen.getByPlaceholderText(i18n.t('journal_search_placeholder')), { target: { value: 'entry' } })
+        expect(titles()[0]).toBe('entry 1')
+    })
+
+    it('stays on its page when an entry on it is deleted', async () => {
+        const item = screen.getByText('entry 7').closest('li') as HTMLElement
+        fireEvent.click(item.querySelector('.btn-danger') as HTMLElement)
+        await settle()
+        expect(titles()).toEqual(['entry 8'])
     })
 })

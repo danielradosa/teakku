@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import InfiniteScroll from 'react-infinite-scroll-component'
+import Pagination from '@/components/Pagination'
 import JournalItem from '@/components/journal/JournalItem'
+import { usePagination } from '@/hooks/usePagination'
 import { newestAddedFirst } from '@/helpers/addedOrder'
 import type { Journal } from '@/types/Journal'
 import type { Tea } from '@/types/Tea'
@@ -9,6 +9,10 @@ import { t } from 'i18next'
 
 interface JournalListProps {
     journals: Journal[]
+    /** How many entries there are before filtering. */
+    total?: number
+    /** Changes when the list should start again from page 1. */
+    resetKey?: string
     teas: Tea[]
     brews: Brew[]
     presets: Preset[]
@@ -17,28 +21,26 @@ interface JournalListProps {
     onDelete: (id: string) => void
 }
 
-export default function JournalList({ journals, teas, getBrewName, onEdit, onDelete }: JournalListProps) {
-    const batchSize = 6
-    const [journalItemsToShow, setJournalItemsToShow] = useState(batchSize)
-
+export default function JournalList({
+    journals,
+    total = journals.length,
+    resetKey,
+    teas,
+    getBrewName,
+    onEdit,
+    onDelete,
+}: JournalListProps) {
     const sortedJournals = [...journals].sort(newestAddedFirst)
-
-    const fetchMore = () => setJournalItemsToShow(prev => prev + batchSize)
+    const { pageItems, headingRef, ...paging } = usePagination(sortedJournals, resetKey)
 
     return (
         <section className="journal-table">
-            <h2>{t('journals_all')}</h2>
+            <h2 ref={headingRef} className="list-heading">{t('journals_all')}</h2>
 
             {sortedJournals.length > 0 ? (
-                <InfiniteScroll
-                    dataLength={Math.min(journalItemsToShow, sortedJournals.length)}
-                    next={fetchMore}
-                    hasMore={journalItemsToShow < sortedJournals.length}
-                    loader={<div>{t('general_loading_more')}</div>}
-                    endMessage={<div>{t('journals_no_more')}</div>}
-                >
+                <>
                     <ul className="journal-list">
-                        {sortedJournals.slice(0, journalItemsToShow).map(journal => {
+                        {pageItems.map(journal => {
                             const tea = teas.find(t => t.id === journal.teaId)
                             return (
                                 <JournalItem
@@ -52,9 +54,10 @@ export default function JournalList({ journals, teas, getBrewName, onEdit, onDel
                             )
                         })}
                     </ul>
-                </InfiniteScroll>
+                    <Pagination {...paging} label={t('journals_all')} />
+                </>
             ) : (
-                <p style={{ marginTop: 8 }}>{t('journals_none')}</p>
+                <p style={{ marginTop: 8 }}>{t(total > 0 ? 'general_no_matches' : 'journals_none')}</p>
             )}
         </section>
     )

@@ -138,6 +138,8 @@ Pages are flex-wrap grids of `<section>` cards. The shared pattern:
 
 Action button rows (`.tea-actions` etc.) are `position: sticky; bottom: 16px` (desktop) / `90px` (mobile) — they stay visible while scrolling long lists.
 
+Lists show **six items a page** (`hooks/usePagination.ts`) with `components/Pagination.tsx` under them: Previous and Next as `.btn-ghost`, `2 / 5` between them, nothing when one page is enough. The list's `h2` carries `.list-heading`, whose `scroll-margin-top` is the height the sticky bars cover (71px desktop, 155px mobile): a page change scrolls back up to it when it is out of view.
+
 ### Tea-type tags
 
 `.tea-tag` is a pill (`padding: 2px 8px; border-radius: 8px; font-size: 13px; text-transform: capitalize`). Variants are color-paired by tea type:

@@ -668,3 +668,29 @@ describe('making a preset from a brew', () => {
         }
     })
 })
+
+describe('pages of the brew list', () => {
+    it('goes back to the first page, where the session just started is', async () => {
+        const brews = Array.from({ length: 8 }, (_, i) => ({
+            id: `brew-${i + 1}`,
+            teaId: tea.id,
+            startedAt: new Date(Date.UTC(2026, 10, 10 - i)).toISOString(),
+            infusions: [{ number: 1, actualTime: 101 + i }],
+            updated_at: '2026-11-13T09:00:00Z',
+            deleted_at: null,
+        }))
+        localStorage.setItem('brews', JSON.stringify(brews))
+        const { BrewPage } = await loadApp()
+        render(<BrewPage />)
+        const items = () => Array.from(document.querySelectorAll('.recent-sessions .brew-item'), el => el.textContent ?? '')
+        const recent = within(document.querySelector('.recent-sessions') as HTMLElement)
+
+        fireEvent.click(recent.getByRole('button', { name: 'Next' }))
+        expect(items()).toEqual([expect.stringContaining('107s'), expect.stringContaining('108s')])
+
+        startSession()
+        expect(items()).toHaveLength(6)
+        expect(items()[0]).toContain('no infusions')
+        expect(items()[1]).toContain('101s')
+    })
+})

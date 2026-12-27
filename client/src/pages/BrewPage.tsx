@@ -62,8 +62,12 @@ function BrewPage() {
     const [search, setSearch] = useState('')
     const { showFilters, toggleFilters } = useToggleFilters()
 
-    const orderedBrews = useMemo(() => {
-        const filtered = brews.filter(b => {
+    // A brew or preset just added is on its list's first page, so that list goes back to it.
+    const [startedCount, setStartedCount] = useState(0)
+    const [presetsAdded, setPresetsAdded] = useState(0)
+
+    const filteredBrews = useMemo(() => {
+        return brews.filter(b => {
             const infusionCount = b.infusions.length
             const totalLength = b.infusions.reduce((sum, inf) => sum + inf.actualTime, 0)
             const tea = teas.find(t => t.id === b.teaId)
@@ -75,7 +79,6 @@ function BrewPage() {
                 matchesSearch
             )
         })
-        return [...filtered].reverse()
     }, [brews, teas, selectedInfusions, selectedLength, search])
 
     const orderedPresets = useMemo(() => {
@@ -99,6 +102,7 @@ function BrewPage() {
             // "finish infusion" does, before the new session replaces it.
             finishRun(Date.now())
             startSession(newId, presetId ?? null)
+            setStartedCount(count => count + 1)
         }
     }
 
@@ -106,6 +110,11 @@ function BrewPage() {
         setLiveInfusionNumber(num)
         setLiveInfusionSecs(secs)
         setIsLiveRunning(running)
+    }
+
+    const handleAddPreset = (preset: Parameters<typeof addPreset>[0]) => {
+        addPreset(preset)
+        setPresetsAdded(count => count + 1)
     }
 
     const handleBrewToPreset = (brew: Brew) => {
@@ -120,7 +129,7 @@ function BrewPage() {
             infusionTimes: brew.infusions.map(i => i.actualTime),
         }
 
-        addPreset(newPreset)
+        handleAddPreset(newPreset)
     }
 
     const editingPreset = editingPresetId ? presets.find(p => p.id === editingPresetId) : null
@@ -147,7 +156,8 @@ function BrewPage() {
 
                 <BrewList
                     brews={brews}
-                    orderedBrews={orderedBrews}
+                    filteredBrews={filteredBrews}
+                    resetKey={JSON.stringify([selectedInfusions, selectedLength, search, startedCount])}
                     teas={teas}
                     presets={presets}
                     activeBrewId={activeBrewId}
@@ -159,9 +169,10 @@ function BrewPage() {
                 />
 
                 <section className="new-preset">
-                    <PresetForm teas={teas} onSubmit={addPreset} />
+                    <PresetForm teas={teas} onSubmit={handleAddPreset} />
                     <PresetList
                         presets={orderedPresets}
+                        resetKey={JSON.stringify([search, presetsAdded])}
                         teas={teas}
                         onEdit={(preset: Preset) => setEditingPresetId(preset.id)}
                         onDelete={deletePreset}

@@ -5,6 +5,7 @@ import { fakeSupabase as server, type SignCall } from '@/__tests__/support/fakeS
 import TeaList from '@/components/tea/TeaList'
 import type { Tea } from '@/types/Tea'
 import { ADDED_ORDER_EXPECTED, ADDED_ORDER_RECORDS, orderings } from '@/__tests__/support/addedOrder'
+import { daysNewestFirst, goNext } from '@/__tests__/support/longList'
 
 vi.mock('@/utils/supa', async () => ({
     default: (await import('@/__tests__/support/fakeSupabase')).fakeSupabase.client,
@@ -129,5 +130,40 @@ describe('TeaList order', () => {
         for (const [input, shown] of seen) {
             expect({ input, shown }).toEqual({ input, shown: ADDED_ORDER_EXPECTED })
         }
+    })
+})
+
+describe('TeaList pages', () => {
+    const manyTeas = (count: number): Tea[] => daysNewestFirst(count).map((date, i) => ({
+        id: `tea-${i + 1}`,
+        name: `Tea ${i + 1}`,
+        type: 'green',
+        inventory: '',
+        dateAdded: date,
+        updated_at: date,
+        deleted_at: null,
+    }))
+    const shown = () => screen.queryAllByText(/^Tea \d+$/).map(el => el.textContent)
+
+    it('shows six teas, the next ones on a click, and the first page again for another filter', () => {
+        const list = (key: string) =>
+            <TeaList teas={manyTeas(8)} resetKey={key} deleteTea={() => {}} onEdit={() => {}} />
+        const { rerender } = render(list('all'))
+        expect(shown()).toEqual(['Tea 1', 'Tea 2', 'Tea 3', 'Tea 4', 'Tea 5', 'Tea 6'])
+
+        goNext()
+        expect(shown()).toEqual(['Tea 7', 'Tea 8'])
+
+        rerender(list('green'))
+        expect(shown()[0]).toBe('Tea 1')
+    })
+
+    it('tells an empty shelf from filters that match nothing', () => {
+        const { rerender } = render(<TeaList teas={[]} total={0} deleteTea={() => {}} onEdit={() => {}} />)
+        expect(screen.getByText(i18n.t('teas_no_teas_yet'))).toBeInTheDocument()
+
+        rerender(<TeaList teas={[]} total={3} deleteTea={() => {}} onEdit={() => {}} />)
+        expect(screen.getByText(i18n.t('general_no_matches'))).toBeInTheDocument()
+        expect(screen.queryByText(i18n.t('teas_no_teas_yet'))).toBeNull()
     })
 })

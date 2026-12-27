@@ -113,6 +113,11 @@
         }
     }
 
+    /* The header and the closed filter panel are both sticky here. */
+    .list-heading {
+        scroll-margin-top: 155px;
+    }
+
     .filter-wrap.hidden {
         display: none;
     }

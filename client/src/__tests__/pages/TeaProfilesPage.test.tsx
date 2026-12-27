@@ -7,6 +7,7 @@ import TeaProfilesPage from '@/pages/TeaProfilesPage'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useTeasStore } from '@/stores/useTeasStore'
 import type { Tea } from '@/types/Tea'
+import { daysNewestFirst, goNext } from '@/__tests__/support/longList'
 
 vi.mock('@/utils/supa', async () => ({
     default: (await import('@/__tests__/support/fakeSupabase')).fakeSupabase.client,
@@ -204,5 +205,27 @@ describe('TeaProfilesPage tea photos', () => {
 
         expect(server.removeCalls).toEqual([])
         expect(useTeasStore.getState().teas[0].image_path).toBe(oldPath)
+    })
+})
+
+describe('TeaProfilesPage pages', () => {
+    it('goes back to the first page, where the tea just added is', async () => {
+        given(daysNewestFirst(8).map((date, i) => ({
+            ...savedTea(), id: `tea-${i + 1}`, name: `Tea ${i + 1}`, image: '', image_path: null, dateAdded: date, updated_at: date,
+        })))
+        render(<TeaProfilesPage />)
+        const names = () => Array.from(document.querySelectorAll('.tea-item strong:first-child'), el => el.textContent)
+        goNext()
+        expect(names()).toEqual(['Tea 7', 'Tea 8'])
+
+        const form = document.querySelector('.new-tea') as HTMLElement
+        fireEvent.change(within(form).getByPlaceholderText(i18n.t('teas_form_name_p')), { target: { value: 'Shou Mei' } })
+        fireEvent.change(within(form).getAllByRole('combobox')[0], { target: { value: 'white' } })
+        fireEvent.change(within(form).getByPlaceholderText(i18n.t('teas_form_inventory_p')), { target: { value: '50 g' } })
+        fireEvent.click(button(form, 'teas_add_tea_btn'))
+        await settle()
+
+        expect(names()).toHaveLength(6)
+        expect(names()[0]).toBe('Shou Mei')
     })
 })
