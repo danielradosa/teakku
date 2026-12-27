@@ -7,7 +7,7 @@ textarea {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    border: 1px solid var(--brand-primary);
+    border: 1px solid var(--border-color);
 }
 
 input,
@@ -31,7 +31,7 @@ select {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    border: 1px solid var(--brand-primary);
+    border: 1px solid var(--border-color);
     min-width: 180px;
 }
 
@@ -58,7 +58,7 @@ section {
     pointer-events: none;
     border-left: 6px solid transparent;
     border-right: 6px solid transparent;
-    border-top: 7px solid #a9a9a9;
+    border-top: 7px solid var(--muted-color);
     transform: translateY(-50%);
 }
 
@@ -67,7 +67,7 @@ section {
 }
 
 small {
-    color: var(--brand-primary);
+    color: var(--muted-color);
 }
 
 .btn {
@@ -88,8 +88,12 @@ small {
 }
 
 .btn:focus-visible {
-    outline: 2px solid var(--brand-secondary);
+    outline: 2px solid var(--text-color);
     outline-offset: 2px;
+}
+
+.sidebar .btn:focus-visible {
+    outline-color: var(--nav-link-color);
 }
 
 /* A button that reads as its heading's text (the filter panels' toggles): no
@@ -108,14 +112,14 @@ small {
 }
 
 .heading-toggle:focus-visible {
-    outline: 2px solid var(--brand-secondary);
+    outline: 2px solid var(--text-color);
     outline-offset: 2px;
 }
 
 .btn-ghost {
     background-color: transparent;
     color: var(--text-color);
-    border: 1px solid color-mix(in srgb, var(--brand-primary) 50%, transparent);
+    border: 1px solid var(--border-color);
 }
 
 .btn-ghost:hover {
@@ -142,7 +146,7 @@ small {
 }
 
 .btn-sidebar {
-    background-color: var(--brand-primary-light);
+    background-color: var(--nav-link-bg);
     color: var(--nav-link-color);
 }
 
@@ -319,7 +323,7 @@ small {
 }
 
 .req {
-    color: var(--danger-color);
+    color: var(--error-text-color);
 }
 
 .basic-label {
@@ -347,14 +351,14 @@ small {
 }
 
 .msg.error {
-    color: var(--danger-color);
-    border-left: 8px solid var(--danger-color);
+    color: var(--error-text-color);
+    border-left: 8px solid var(--error-text-color);
     padding-left: 8px;
 }
 
 .msg.success {
-    color: var(--success-color);
-    border-left: 8px solid var(--success-color);
+    color: var(--success-text-color);
+    border-left: 8px solid var(--success-text-color);
     padding-left: 8px;
 }
 
@@ -373,7 +377,7 @@ small {
 }
 
 .synced-at {
-    color: var(--brand-primary);
+    color: var(--muted-color);
 }
 
 .sidebar .synced-at {

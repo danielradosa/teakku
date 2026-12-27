@@ -48,12 +48,12 @@ export default function BrewItem({
                 <div className="brew-meta">
                     {brew.infusions.length > 0
                         ? `${brew.infusions.length} ${brew.infusions.length === 1 ? t('brews_item_infusion') : t('brews_item_infusions_s')}`
-                        : <span style={{ color: '#a52d44' }}>{t('brews_item_no_infusions')}</span>
+                        : <span style={{ color: 'var(--error-text-color)' }}>{t('brews_item_no_infusions')}</span>
                     }
                 </div>
                 <div className="brew-meta">
                     {brew.presetId && (
-                        <div style={{ fontStyle: 'italic', color: '#555' }}>
+                        <div style={{ fontStyle: 'italic', color: 'var(--muted-color)' }}>
                             {t('brews_item_preset')}: {presets.find(p => p.id === brew.presetId)?.name}
                         </div>
                     )}
@@ -67,7 +67,7 @@ export default function BrewItem({
                         {t('brews_live_infusion', { number: liveInfusionNumber, seconds: liveInfusionSecs })}
                         <span
                             className="active-pulse"
-                            style={{ marginLeft: 8, color: '#39b385', animation: 'pulse 1s infinite' }}
+                            style={{ marginLeft: 8, color: 'var(--success-text-color)', animation: 'pulse 1s infinite' }}
                         >
                             {t('brews_live_active')}
                         </span>

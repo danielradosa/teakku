@@ -39,6 +39,7 @@ beforeEach(() => {
     useTeasStore.setState({ teas: [] })
     useJournalsStore.setState({ journals: [] })
     useBrewsStore.setState({ brews: [], presets: [] })
+    // A row saved before the themes were renamed.
     server.seed('settings', [{ id: 'settings-1', user_id: USER, theme: 'Teanote Night', ai_enabled: true, language: 'en' }] as Row[])
 })
 
@@ -54,7 +55,7 @@ describe('SettingsPage', () => {
 
         expect(settingsReads()).toBe(1)
         expect(useSettingsStore.getState().settings?.theme).toBe('Teanote Night')
-        expect((view.container.querySelectorAll('select')[0] as HTMLSelectElement).value).toBe('Teanote Night')
+        expect((view.container.querySelectorAll('select')[0] as HTMLSelectElement).value).toBe('Teakku Gyokuro')
 
         // A token refresh swaps in a new user object for the same account.
         act(() => useAuthStore.setState({ user: { id: USER } as User }))
@@ -88,7 +89,7 @@ describe('SettingsPage', () => {
         page.unmount()
     })
 
-    it('lists the themes by their names in the user\'s language and keeps the stored values the database accepts', async () => {
+    it('lists the themes by their names in the user\'s language, with the values the database accepts', async () => {
         await switchToMarkerLanguage()
         try {
             const page = render(<SettingsPage />)
@@ -96,10 +97,10 @@ describe('SettingsPage', () => {
             const options = [...page.container.querySelectorAll('select')[0].options].map(o => [o.value, o.text])
 
             expect(options).toEqual([
-                ['Teanote Default', marker('settings_theme_default')],
-                ['Teanote Cozy', marker('settings_theme_cozy')],
-                ['Teanote Night', marker('settings_theme_night')],
-                ['Teanote Sakura', marker('settings_theme_sakura')],
+                ['Teakku Sencha', marker('settings_theme_sencha')],
+                ['Teakku Hojicha', marker('settings_theme_hojicha')],
+                ['Teakku Gyokuro', marker('settings_theme_gyokuro')],
+                ['Teakku Sakura', marker('settings_theme_sakura')],
             ])
             page.unmount()
         } finally {

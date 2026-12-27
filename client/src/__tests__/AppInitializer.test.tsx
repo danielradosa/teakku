@@ -22,7 +22,7 @@ const cachedSession = { access_token: 'access-user-1', user: { id: 'user-1' } } 
 const settings: Settings = {
     id: 'settings-1',
     user_id: 'user-1',
-    theme: 'Teanote Night',
+    theme: 'Teakku Gyokuro',
     ai_enabled: false,
     language: 'ja',
     updated_at: '2026-11-01T00:00:00Z',
@@ -110,7 +110,7 @@ describe('AppInitializer', () => {
                 renderApp()
 
                 expect(await screen.findByText('the app')).toBeInTheDocument()
-                expect(themeLink()?.getAttribute('href')).toBe('/themes/default.css')
+                expect(themeLink()?.getAttribute('href')).toBe('/themes/sencha.css')
             } finally {
                 refused.mockRestore()
             }
@@ -128,7 +128,7 @@ describe('AppInitializer', () => {
             try {
                 act(() => useSettingsStore.setState({ settings }))
 
-                await waitFor(() => expect(themeLink()?.getAttribute('href')).toBe('/themes/night.css'))
+                await waitFor(() => expect(themeLink()?.getAttribute('href')).toBe('/themes/gyokuro.css'))
                 expect(screen.getByText('the app')).toBeInTheDocument()
                 expect(warned).toHaveBeenCalled()
                 expect(toast.error).not.toHaveBeenCalled()
@@ -137,6 +137,20 @@ describe('AppInitializer', () => {
                 refused.mockRestore()
             }
         })
+    })
+
+    it.each([
+        ['Teakku Hojicha', '/themes/hojicha.css'],
+        ['Teanote Night', '/themes/gyokuro.css'],
+        [null, '/themes/sencha.css'],
+    ])('starts in the theme this device has cached (%s), old names included', async (cached, file) => {
+        if (cached) localStorage.setItem('theme', cached)
+        auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+        const { renderApp } = await loadApp()
+        renderApp()
+        await screen.findByText('the app')
+
+        expect(document.getElementById('theme-css')).toHaveAttribute('href', file)
     })
 
     it('caches the language of the settings, as it does the theme', async () => {
@@ -148,7 +162,7 @@ describe('AppInitializer', () => {
         useSettingsStore.setState({ settings })
 
         await waitFor(() => expect(localStorage.getItem('language')).toBe('ja'))
-        expect(localStorage.getItem('theme')).toBe('Teanote Night')
+        expect(localStorage.getItem('theme')).toBe('Teakku Gyokuro')
 
         useSettingsStore.setState({ settings: { ...settings, language: 'sk' } })
         await waitFor(() => expect(localStorage.getItem('language')).toBe('sk'))

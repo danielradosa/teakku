@@ -12,7 +12,7 @@ vi.mock('@/utils/supa', () => ({ default: { auth } }))
 const settings: Settings = {
     id: 'settings-1',
     user_id: 'user-a',
-    theme: 'Teanote Default',
+    theme: 'Teakku Sencha',
     ai_enabled: true,
     language: 'en',
     updated_at: '2026-11-01T00:00:00Z',

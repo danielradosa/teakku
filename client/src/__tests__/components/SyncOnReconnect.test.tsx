@@ -51,7 +51,7 @@ beforeEach(() => {
     useTeasStore.setState({ teas })
     useJournalsStore.setState({ journals })
     useBrewsStore.setState({ brews: [], presets: [] })
-    server.seed('settings', [{ id: 'settings-1', user_id: USER, theme: 'Teanote Default', ai_enabled: false, language: 'en' }] as Row[])
+    server.seed('settings', [{ id: 'settings-1', user_id: USER, theme: 'Teakku Sencha', ai_enabled: false, language: 'en' }] as Row[])
 })
 
 afterEach(() => {

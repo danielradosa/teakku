@@ -261,8 +261,8 @@
     "preset_name_fallback": "preset",
     "tea_form_image_preview_alt": "Tea Preview",
     "tea_form_image_upload_failed": "Image upload failed",
-    "settings_theme_default": "Default",
-    "settings_theme_cozy": "Cozy",
-    "settings_theme_night": "Night",
+    "settings_theme_sencha": "Sencha (default)",
+    "settings_theme_hojicha": "Hojicha (cozy)",
+    "settings_theme_gyokuro": "Gyokuro (night)",
     "settings_theme_sakura": "Sakura"
 }

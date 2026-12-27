@@ -261,8 +261,8 @@
     "preset_name_fallback": "预设",
     "tea_form_image_preview_alt": "茶叶预览",
     "tea_form_image_upload_failed": "图片上传失败",
-    "settings_theme_default": "默认",
-    "settings_theme_cozy": "温馨",
-    "settings_theme_night": "夜间",
+    "settings_theme_sencha": "煎茶（默认）",
+    "settings_theme_hojicha": "焙茶（温馨）",
+    "settings_theme_gyokuro": "玉露（夜间）",
     "settings_theme_sakura": "樱花"
 }

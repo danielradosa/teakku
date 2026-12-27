@@ -1,0 +1,32 @@
+/* Gyokuro, the night one: a tea grown in the shade. Dark leaf all over, one bright matcha accent. */
+:root {
+    color-scheme: dark;
+    --brand-primary: #33604a;
+    --brand-primary-light: #294034;
+    --brand-secondary: #12201a;
+    --brand-secondary-light: #3a6a50;
+    --surface-color: #18221d;
+    --bg-color: #0f1613;
+    --border-color: #5d8a71;
+    --success-color: #477838;
+    --danger-color: #a63d46;
+    --info-color: #3a6480;
+    --dark-color: #46523f;
+    --text-color: #e0eadd;
+    --text-color-light: #eef6ec;
+    --muted-color: #a3baa6;
+    --error-text-color: #ffa8a8;
+    --success-text-color: #abd98f;
+    --placeholder-color: #849a88;
+    --color: var(--text-color);
+    --btn-color: #f4faf1;
+    --nav-text-color: #eef6ec;
+    --nav-link-color: #dbe8d8;
+    --nav-link-bg: #ffffff12;
+    --nav-button-color: #14201a;
+    --nav-button-bg: #b9d08b;
+    --nav-status-color: #a3baa6;
+    --shadow-container: -2px 4px 18px #00000080;
+    --surface-pattern: radial-gradient(60rem 36rem at 50% -10%, color-mix(in srgb, var(--brand-primary) 34%, transparent), transparent 65%);
+    --theme-watermark: '🌙';
+}

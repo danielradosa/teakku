@@ -5,26 +5,33 @@ Design reference for Teakku. Two surfaces, two design systems, one brand.
 - **App** (`client/`) — hand-rolled CSS with custom-property themes, runtime theme swap, mobile-first dock nav.
 - **Marketing site** (`site/`) — Tailwind 4 + custom CSS, layered gradient backgrounds, 3D tilt cards, scroll-aware header.
 
-Same brand colors (`#bdb695` warm tan, `#898565` deeper olive), different machinery. Don't try to unify them — they intentionally use different stacks.
+Same brand tan (`#bdb695`), different machinery: the app pairs it with a deep leaf green (`#3f4d36`), the site with a deeper olive (`#898565`). Don't try to unify them — they intentionally use different stacks.
 
 ---
 
 ## Brand
 
+The app's tokens, with the values of the default theme (`sencha.css`):
+
 | Token | Value | Use |
 |---|---|---|
-| `--brand-primary` | `#bdb695` | warm tan — headers, accents, badge borders |
-| `--brand-primary-light` | `#bdb6958e` | item backgrounds (cards, list rows) |
-| `--brand-secondary` | `#898565` | sidebar background, secondary CTAs |
-| `--brand-secondary-light` | `#8985658e` | action button background |
-| `--surface-color` | `#f9f7f3` | section/card surface (warm off-white) |
-| `--bg-color` | `#fff` | app background |
-| `--text-color` | `rgba(0,0,0,0.88)` | body text |
-| `--text-color-light` | `rgba(255,255,255,0.88)` | text on dark backgrounds |
-| `--nav-text-color`, `--nav-link-color`, `--nav-button-color` on `--nav-button-bg`, `--nav-status-color` | per theme | text of the logo and current page, side panel links, top bar buttons, sync line; at least 4.5 to 1 in every theme (`styles/themes.test.ts`) |
-| `--error-text-color` | `#b03a3a` | form messages; `--danger-color` is a button background and too pale for text in some themes |
-| `--success` / `--danger` / `--info` | `#24be33` / `#ed1244` / `#3239ff` | semantic |
-| `--shadow-container` | `-2px 4px 16px #20212128` | the one shadow, used everywhere |
+| `--brand-primary` | `#bdb695` | warm tan — top bar, current page in the side panel |
+| `--brand-primary-light` | `#e8e4d0` | item backgrounds (list rows, at 55% until hovered) |
+| `--brand-secondary` | `#3f4d36` | side panel background |
+| `--brand-secondary-light` | `#66714c` | action button background |
+| `--surface-color` | `#f8f6ee` | section/card surface (warm off-white) |
+| `--bg-color` | `#fffefa` | app background |
+| `--border-color` | `#8f8a68` | edges of form fields and `.btn-ghost`; at least 3 to 1 on the page |
+| `--text-color` | `#23281f` | body text |
+| `--muted-color` | `#66644c` | small and secondary text (subtitles, hints); never use a brand color for text |
+| `--text-color-light` | `#f6f3e6` | text on dark backgrounds |
+| `--btn-color` | `#ffffff` | text on every colored button |
+| `--nav-text-color`, `--nav-link-color` on `--nav-link-bg`, `--nav-button-color` on `--nav-button-bg`, `--nav-status-color` | per theme | text of the logo and current page, side panel links, top bar buttons, sync line |
+| `--error-text-color` / `--success-text-color` | `#9c2f2b` / `#3c6528` | messages |
+| `--success-color` / `--danger-color` / `--info-color` / `--dark-color` | `#4c7a34` / `#b2433f` / `#3f6275` / `#2c3327` | button backgrounds, not text |
+| `--shadow-container` | `-2px 4px 16px #3f4d362b` | the one shadow, used everywhere |
+
+Text reaches 4.5 to 1 on its background in every theme; `styles/themes.test.ts` checks it.
 
 **Mood:** calm, earthy, matcha-tea palette. Warm beige > cool gray. Round corners. Soft shadows. The top bar's buttons, the side panel (its sync line included) and its phone menu are plain words, no emoji or icons (Daniel, 2026-12-27). The 🍵 stays in the logo and in page subtitles, and emoji stay in empty states and toasts.
 
@@ -96,7 +103,7 @@ The `.btn` class is the base — `flex`, `align-items: center`, `gap: 5px`, `pad
 | Class | Color | Purpose |
 |---|---|---|
 | `.btn-action` | brand-secondary-light | header CTAs, generic actions |
-| `.btn-sidebar` | brand-primary-light | sidebar links; at least 44px high on mobile |
+| `.btn-sidebar` | nav-link-bg | sidebar links; at least 44px high on mobile |
 | `.btn-quick` | success-color | positive primary CTA |
 | `.btn-danger` | danger-color | destructive |
 | `.btn-info` | info-color | info CTAs |
@@ -108,7 +115,7 @@ The `.btn` class is the base — `flex`, `align-items: center`, `gap: 5px`, `pad
 
 ### Forms
 
-- Inputs/textareas/selects: `padding: 8px 16px`, `border-radius: 8px`, `border: 1px solid var(--brand-primary)`, transparent native UI (`appearance: none`).
+- Inputs/textareas/selects: `padding: 8px 16px`, `border-radius: 8px`, `border: 1px solid var(--border-color)`, transparent native UI (`appearance: none`).
 - Textarea minimum: `min-height: 150px`.
 - Select minimum: `min-width: 180px`; custom `▼` arrow rendered as a CSS triangle inside `.select-wrap > .arr-down`.
 - Form rows are stacked: `display: flex; flex-direction: column; gap: 10px`, with `input/select/textarea { width: 100% }`.
@@ -181,18 +188,18 @@ Current themes:
 
 | Theme | Vibe |
 |---|---|
-| `default` | warm tan + warm off-white, the canonical brand |
-| `cozy` | soft sage + parchment, warmer success/danger tones |
-| `night` | dark mode — deep greens, light text, inverted shadow (white at 25%) |
-| `sakura` | pink/magenta — `#ff92d7` primary, plum text |
+| `sencha` | the default and the canonical brand — the tan as the brew, deep steamed leaf, rice paper |
+| `hojicha` | the cozy one — caramel brew, roasted leaf, warm parchment |
+| `gyokuro` | the night one, a tea grown in the shade — dark leaf all over, one bright matcha accent |
+| `sakura` | cherry blossom tea — blossom pink, plum bark, a touch of cherry leaf green |
 
-**To add a theme:** drop a new `.css` into `client/public/themes/` defining every `:root` token from `default.css`, then add it to the `themeMap` in `client/src/AppInitializer.tsx`. (See the CLAUDE.md note about the duplicate theme-swap path in `ThemeManager.tsx`.)
+**To add a theme:** drop a new `.css` into `client/public/themes/` defining every `:root` token from `sencha.css`, add it to `THEMES` in `client/src/helpers/themes.ts` and to `NAMES` in `styles/themes.test.ts`, and its label to all five language files. The database must accept the new name first: see "Theming" in CLAUDE.md.
 
 **Rule:** never hardcode a color in a component unless it's intentionally theme-independent (like the tea-type tags). Every color should be a `var(--…)` so themes work.
 
 ### Auth pages
 
-`.login` and `.signup` are full-viewport (`100dvh`) with a diagonal gradient `linear-gradient(235deg, var(--brand-primary) 0%, white 100%)`. The form is centered with a giant emoji as logo (`128px`). Submit button is centered (`align-self: center`), with auxiliary links (`.forgot-pwd`, `.new-account`) below in `13px` bold.
+`.login` and `.signup` are full-viewport (`100dvh`) with a diagonal gradient `linear-gradient(235deg, var(--brand-primary) 0%, var(--surface-color) 100%)`. The form is centered with a giant emoji as logo (`128px`). Submit button is centered (`align-self: center`), with auxiliary links (`.forgot-pwd`, `.new-account`) below in `13px` bold.
 
 ### Loading / sync feedback
 

@@ -1,0 +1,31 @@
+/* Hojicha, the cozy one: caramel brew, roasted leaf, warm parchment. */
+:root {
+    --brand-primary: #d8a878;
+    --brand-primary-light: #f1dcc2;
+    --brand-secondary: #5a3825;
+    --brand-secondary-light: #8a5a38;
+    --surface-color: #fbf1e2;
+    --bg-color: #fffaf2;
+    --border-color: #ad7a4c;
+    --success-color: #5f7336;
+    --danger-color: #b0402c;
+    --info-color: #4f6378;
+    --dark-color: #3f2a1e;
+    --text-color: #38261b;
+    --text-color-light: #fff3e2;
+    --muted-color: #76553d;
+    --error-text-color: #8f2a18;
+    --success-text-color: #4b5d27;
+    --placeholder-color: #866a55;
+    --color: var(--text-color);
+    --btn-color: #ffffff;
+    --nav-text-color: #38261b;
+    --nav-link-color: #fbe9d3;
+    --nav-link-bg: #ffffff14;
+    --nav-button-color: #fff3e2;
+    --nav-button-bg: #5a3825;
+    --nav-status-color: #ecd0b0;
+    --shadow-container: -2px 4px 18px #5a38252e;
+    --surface-pattern: radial-gradient(50rem 30rem at 12% 102%, color-mix(in srgb, var(--brand-primary) 30%, transparent), transparent 60%);
+    --theme-watermark: '🍂';
+}

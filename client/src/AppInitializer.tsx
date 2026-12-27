@@ -5,6 +5,7 @@ import DesktopNavDummy from '@/components/layout/DesktopNavDummy'
 import DesktopSidebarDummy from '@/components/layout/DesktopSidebarDummy'
 import i18n from '@/lang'
 import { LANGUAGE_KEY } from '@/helpers/storageKeys'
+import { THEMES, toThemeName } from '@/helpers/themes'
 
 // The theme the last settings load cached on this device; none (the default
 // theme) when the browser refuses localStorage.
@@ -22,15 +23,7 @@ export default function AppInitializer({ children }: { children: React.ReactNode
     const [ready, setReady] = useState(false)
 
     const applyTheme = (themeName: string | null | undefined) => {
-        const theme = themeName?.toLowerCase() || 'default'
-        const themeMap: Record<string, string> = {
-            cozy: '/themes/cozy.css',
-            night: '/themes/night.css',
-            sakura: '/themes/sakura.css',
-        }
-
-        const key = Object.keys(themeMap).find(k => theme.includes(k))
-        const themeFile = key ? themeMap[key] : '/themes/default.css'
+        const themeFile = THEMES[toThemeName(themeName)].file
 
         let link = document.getElementById('theme-css') as HTMLLinkElement | null
         if (link) {
@@ -65,7 +58,7 @@ export default function AppInitializer({ children }: { children: React.ReactNode
             applyTheme(settings.theme)
             // Cached for the next cold load; a refusal costs only that.
             try {
-                localStorage.setItem('theme', settings.theme)
+                localStorage.setItem('theme', toThemeName(settings.theme))
             } catch (err) {
                 console.warn('⚠️ localStorage refused to cache the theme', err)
             }

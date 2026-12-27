@@ -4,6 +4,7 @@ import { useAuthStore } from '@/stores/useAuthStore'
 import type { Settings } from '@/types/Settings'
 import { useSyncStore } from '@/stores/useSyncStore'
 import { onSignOut, signOutCount } from '@/helpers/signOut'
+import { DEFAULT_THEME, type ThemeName } from '@/helpers/themes'
 
 interface SettingsState {
     settings: Settings | null
@@ -11,7 +12,7 @@ interface SettingsState {
     loadSettings: () => Promise<void>
     updateSettings: (updates: Partial<Omit<Settings, 'id' | 'user_id'>>) => Promise<void>
     toggleAI: () => Promise<void>
-    setTheme: (theme: Settings['theme']) => Promise<void>
+    setTheme: (theme: ThemeName) => Promise<void>
     setLanguage: (language: Settings['language']) => Promise<void>
     syncSettings: () => void
     initRealtime: () => void
@@ -57,7 +58,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
                     .from('settings')
                     .insert({
                         user_id: user.id,
-                        theme: 'Teanote Default',
+                        theme: DEFAULT_THEME,
                         ai_enabled: false,
                         language: 'en'
                     })
