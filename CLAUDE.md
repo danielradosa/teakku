@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The product was called **Teanote** until 2026-12-27; it is **Teakku** now, in every language. What still says "teanote" does so on purpose:
 
-- the old theme names (`Teanote Default`, `Teanote Cozy`, `Teanote Night`, `Teanote Sakura`), which `settings` rows and the theme cached on a device can still hold. `helpers/themes.ts` reads them as the new ones (see "Theming");
+- the old theme names (`Teanote Default`, `Teanote Cozy`, `Teanote Night`, `Teanote Sakura`), which the theme cached on a device can still hold. `helpers/themes.ts` reads them as the new ones (see "Theming");
 - the Railway project and service and the address `teanote-production.up.railway.app` (the GitHub repository and this folder are `teakku` since 2026-12-27);
 - `supabase/`, which records what is deployed;
 - "formerly Teanote" on the legal pages.
@@ -205,7 +205,7 @@ Themes are CSS files in `client/public/themes/`, each named after a tea: `sencha
 
 `client/src/helpers/themes.ts` is the one list of themes: the name stored in `settings.theme` (`Teakku Sencha` and so on), its CSS file and its label key. Read a stored name only through `toThemeName()`: it turns the names used until 2026-12-27 into the new ones and anything unknown into the default.
 
-The database's `settings_theme_check` lists the names it accepts, so a new or renamed theme needs its SQL run before the client that saves it is deployed. The 2026-12-27 rename has two files in `supabase/sql/`: `…-1-before-deploy.sql` accepts the new names next to the old ones, and `…-2-after-deploy.sql`, some days later, moves the rows and drops the old names. `supabase/schema-snapshot.sql` shows the check as it was before both; update it when they have run.
+The database's `settings_theme_check` lists the names it accepts, so a new or renamed theme needs its SQL run before the client that saves it is deployed. The 2026-12-27 rename did it in two steps, both run that day (`supabase/sql/`): `…-1-before-deploy.sql` accepted the new names next to the old ones, and `…-2-after-deploy.sql` moved the rows and dropped the old names. Update `supabase/schema-snapshot.sql` after such a change.
 
 ## Routing
 
