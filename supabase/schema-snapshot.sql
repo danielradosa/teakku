@@ -1,6 +1,7 @@
 -- Teanote: snapshot of the hosted Supabase project's schema.
 --
--- Read from the Postgres catalog on 2026-11-14 (Postgres 17, region eu-west-1).
+-- Read from the Postgres catalog on 2026-11-14 (Postgres 17, region eu-west-1);
+-- the default and check of settings.theme on 2026-12-27.
 -- It records structure only: tables, indexes, row-level security, policies,
 -- functions, triggers, storage buckets and the realtime publication. It holds
 -- no rows and no secrets.
@@ -16,8 +17,6 @@
 --     synced table, so the server clock, not the client's, stamps updates.
 --   * deleted_at and the settings timestamps are "timestamp without time zone";
 --     every other timestamp is "with time zone".
---   * settings.theme defaults to 'teanote-default', a value its own check
---     constraint does not allow; inserts must pass a theme explicitly.
 --   * profiles still carries the trial and subscription columns. No code reads
 --     them since the app became free; handle_new_user() still fills them.
 --   * "Update own teas" has no WITH CHECK. Postgres then applies its USING
@@ -91,7 +90,7 @@ create table public.profiles (
 create table public.settings (
   id uuid not null default gen_random_uuid(),
   user_id uuid not null,
-  theme text default 'teanote-default'::text,
+  theme text default 'Teakku Sencha'::text,
   ai_enabled boolean default false,
   language text default 'en'::text,
   created_at timestamp without time zone default now(),
@@ -100,7 +99,7 @@ create table public.settings (
   constraint settings_pkey PRIMARY KEY (id),
   constraint settings_user_id_fkey FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE,
   constraint settings_language_check CHECK ((language = ANY (ARRAY['en'::text, 'sk'::text, 'ja'::text, 'zh'::text, 'ko'::text]))),
-  constraint settings_theme_check CHECK ((theme = ANY (ARRAY['Teanote Default'::text, 'Teanote Cozy'::text, 'Teanote Night'::text, 'Teanote Sakura'::text])))
+  constraint settings_theme_check CHECK ((theme = ANY (ARRAY['Teakku Sencha'::text, 'Teakku Hojicha'::text, 'Teakku Gyokuro'::text, 'Teakku Sakura'::text])))
 );
 
 create table public.teas (

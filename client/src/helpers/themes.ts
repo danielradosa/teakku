@@ -1,5 +1,5 @@
 // The app's themes, by the name stored in settings.theme (the database accepts
-// only these and the old names, settings_theme_check). Each is one tea.
+// only these, settings_theme_check). Each is one tea.
 export const THEMES = {
     'Teakku Sencha': { file: '/themes/sencha.css', label: 'settings_theme_sencha' },
     'Teakku Hojicha': { file: '/themes/hojicha.css', label: 'settings_theme_hojicha' },
@@ -11,7 +11,7 @@ export type ThemeName = keyof typeof THEMES
 
 export const DEFAULT_THEME: ThemeName = 'Teakku Sencha'
 
-// What the themes were called until 2026-12-27: rows and devices still hold these.
+// What the themes were called until 2026-12-27: a device can still have one cached.
 const OLD_NAMES = {
     'Teanote Default': 'Teakku Sencha',
     'Teanote Cozy': 'Teakku Hojicha',
