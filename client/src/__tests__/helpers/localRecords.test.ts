@@ -59,6 +59,14 @@ describe('localRecords: a list localStorage refused to save (A5)', () => {
         expect(readRecords<Item>(KEY)).toEqual([item('c')])
     })
 
+    it("wins a tie with the stored copy: two saves in one millisecond, the second refused", () => {
+        saveRecords(KEY, [item('a', { name: 'first save' })])
+        refuse(KEY)
+        saveRecords(KEY, [item('a', { name: 'second save' })])
+
+        expect(readRecords<Item>(KEY)).toEqual([item('a', { name: 'second save' })])
+    })
+
     it('is dropped when the account changes, signing out included', () => {
         refuse(KEY)
         saveRecords(KEY, [item('a')])

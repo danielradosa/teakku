@@ -1,6 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import toast from 'react-hot-toast'
 import type { Session } from '@supabase/supabase-js'
 import type { Settings } from '@/types/Settings'
+
+vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }))
 
 const auth = vi.hoisted(() => ({
     getSession: vi.fn(),
@@ -43,6 +46,8 @@ async function loadApp() {
 
 beforeEach(() => {
     localStorage.clear()
+    document.getElementById('theme-css')?.remove()
+    vi.mocked(toast.error).mockClear()
     auth.getSession.mockReset()
     auth.onAuthStateChange.mockReset()
     auth.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } })
@@ -88,6 +93,49 @@ describe('AppInitializer', () => {
 
             expect(await screen.findByText('the app')).toBeInTheDocument()
             expect(useAuthStore.getState()).toMatchObject({ initialized: true, user: null })
+        })
+    })
+
+    describe('when the browser refuses localStorage', () => {
+        const storageProto = () => Object.getPrototypeOf(localStorage) as Storage
+        const themeLink = () => document.getElementById('theme-css') as HTMLLinkElement | null
+
+        it('renders the app with the default theme when reading the cached theme throws', async () => {
+            auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+            const { renderApp } = await loadApp()
+            const refused = vi.spyOn(storageProto(), 'getItem').mockImplementation(() => {
+                throw new DOMException('The operation is insecure.', 'SecurityError')
+            })
+            try {
+                renderApp()
+
+                expect(await screen.findByText('the app')).toBeInTheDocument()
+                expect(themeLink()?.getAttribute('href')).toBe('/themes/default.css')
+            } finally {
+                refused.mockRestore()
+            }
+        })
+
+        it('applies the theme from the settings, logs a warning and shows no toast when storing it throws', async () => {
+            auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+            const { renderApp, useSettingsStore } = await loadApp()
+            renderApp()
+            await screen.findByText('the app')
+            const refused = vi.spyOn(storageProto(), 'setItem').mockImplementation(() => {
+                throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+            })
+            const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            try {
+                act(() => useSettingsStore.setState({ settings }))
+
+                await waitFor(() => expect(themeLink()?.getAttribute('href')).toBe('/themes/night.css'))
+                expect(screen.getByText('the app')).toBeInTheDocument()
+                expect(warned).toHaveBeenCalled()
+                expect(toast.error).not.toHaveBeenCalled()
+                expect(localStorage.getItem('theme')).toBeNull()
+            } finally {
+                refused.mockRestore()
+            }
         })
     })
 

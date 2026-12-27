@@ -73,4 +73,24 @@ describe('mergeRecords', () => {
         const byId = Object.fromEntries(mergeRecords(local, remote).map(r => [r.id, r.value]))
         expect(byId).toEqual({ a: 'local-a', b: 'remote-b' })
     })
+
+    it('gives a tie to the remote row, or to the local one when asked, and a tombstone still wins either way', () => {
+        const local: Row[] = [
+            { id: 'tie', updated_at: t(5), value: 'local' },
+            { id: 'older', updated_at: t(1), value: 'local' },
+            { id: 'live', updated_at: t(9), value: 'local' },
+            { id: 'gone', updated_at: t(1), deleted_at: t(1) },
+        ]
+        const remote: Row[] = [
+            { id: 'tie', updated_at: t(5), value: 'remote' },
+            { id: 'older', updated_at: t(5), value: 'remote' },
+            { id: 'live', updated_at: t(5), deleted_at: t(5) },
+            { id: 'gone', updated_at: t(9), value: 'remote' },
+        ]
+        const merge = (localWinsTies: boolean) =>
+            Object.fromEntries(mergeRecords(local, remote, localWinsTies).map(r => [r.id, r.value ?? `deleted ${r.deleted_at}`]))
+
+        expect(merge(false)).toEqual({ tie: 'remote', older: 'remote', live: `deleted ${t(5)}`, gone: `deleted ${t(1)}` })
+        expect(merge(true)).toEqual({ tie: 'local', older: 'remote', live: `deleted ${t(5)}`, gone: `deleted ${t(1)}` })
+    })
 })

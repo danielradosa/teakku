@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import supabase from '@/utils/supa'
 import { BREW_SESSION_KEY, LANGUAGE_KEY } from '@/helpers/storageKeys'
-import { resetAfterSignOut } from '@/helpers/signOut'
+import { announceSignOut, resetAfterSignOut } from '@/helpers/signOut'
+import { storage } from '@/helpers/storage'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import type { User, Session, AuthError } from '@supabase/supabase-js'
 
@@ -15,6 +16,16 @@ interface AuthState {
     signIn: (email: string, password: string) => Promise<AuthError | null>
     signInWithProvider: (provider: 'google' | 'apple') => Promise<AuthError | null>
     signOut: () => Promise<void>
+}
+
+// The keys in localStorage; none when the browser refuses to list them.
+function storedKeys(): string[] {
+    try {
+        return Object.keys(localStorage)
+    } catch (err) {
+        console.warn('⚠️ localStorage refused to list its keys', err)
+        return []
+    }
 }
 
 // supabase-js 2.x keeps the session object itself, as JSON, under
@@ -48,18 +59,31 @@ export const useAuthStore = create<AuthState>((set) => ({
 
         // Keep the cached session only when the auth server could not be reached
         // (offline cold start). No session for any other reason means signed out.
-        const { data, error } = await supabase.auth.getSession()
-        const keptOffline = !data.session && cached !== null && isAuthRetryableFetchError(error)
-        const session = data.session ?? (keptOffline ? cached : null)
-        set({ user: session?.user ?? null, session })
+        // When getSession() throws, the state set above stands (the cached
+        // session if one was read) and the error goes to AppInitializer once
+        // the listener below is registered.
+        let keptOffline = false
+        let failure: { error: unknown } | null = null
+        try {
+            const { data, error } = await supabase.auth.getSession()
+            keptOffline = !data.session && cached !== null && isAuthRetryableFetchError(error)
+            const session = data.session ?? (keptOffline ? cached : null)
+            set({ user: session?.user ?? null, session })
+        } catch (error) {
+            keptOffline = cached !== null
+            failure = { error }
+        }
 
         supabase.auth.onAuthStateChange((event, newSession) => {
             // auth-js reports that same failed refresh as an INITIAL_SESSION
-            // without a session; it must not sign out the user kept above.
+            // without a session; it must not sign out the user kept above
+            // (offline, or from the cache after getSession() threw).
             if (keptOffline && event === 'INITIAL_SESSION' && !newSession) return
             const user = newSession?.user ?? null
             set({ user, session: newSession })
         })
+
+        if (failure) throw failure.error
     },
 
     signUp: async (email, password) => {
@@ -83,14 +107,25 @@ export const useAuthStore = create<AuthState>((set) => ({
     },
 
     signOut: async () => {
-        await supabase.auth.signOut()
+        // This device signs out whatever the auth client reports, as before, or
+        // throws (it removes its own stored session through localStorage too).
+        try {
+            await supabase.auth.signOut()
+        } catch (err) {
+            console.warn('⚠️ The auth client could not sign out; signing out of this device anyway', err)
+        }
 
-        // Clear only app-owned keys; leave unrelated localStorage intact.
+        // The other open tabs are told before the keys go: a sync running there
+        // must know of the sign-out before it finds its list missing.
+        announceSignOut()
+
+        // Clear only app-owned keys; leave unrelated localStorage intact. A
+        // browser that refuses to list or remove keys does not stop the sign-out.
         const appKeys = ['teas', 'brews', 'presets', 'journals', 'theme', LANGUAGE_KEY, BREW_SESSION_KEY]
-        for (const key of appKeys) localStorage.removeItem(key)
-        for (const key of Object.keys(localStorage)) {
+        for (const key of appKeys) storage.remove(key)
+        for (const key of storedKeys()) {
             if (key.includes('auth-token') || key.startsWith('sb-')) {
-                localStorage.removeItem(key)
+                storage.remove(key)
             }
         }
 

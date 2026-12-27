@@ -28,13 +28,14 @@ function storedRecords<T extends LocalRecord>(key: string): T[] {
 /**
  * The list as this page last saved it: localStorage's copy, with a list this
  * page could not save laid over it by the merge rule (a tombstone wins,
- * otherwise the newer updated_at), so neither this page's unsaved change nor a
- * newer one another tab saved is lost. Writes nothing and repairs nothing.
+ * otherwise the newer updated_at, and on a tie the refused copy, the later
+ * save), so neither this page's unsaved change nor a newer one another tab
+ * saved is lost. Writes nothing and repairs nothing.
  */
 export function readRecords<T extends LocalRecord>(key: string): T[] {
     const stored = storedRecords<T>(key)
     const kept = unsaved.get(key) as T[] | undefined
-    return kept ? mergeRecords(kept, stored) : stored
+    return kept ? mergeRecords(kept, stored, true) : stored
 }
 
 /**

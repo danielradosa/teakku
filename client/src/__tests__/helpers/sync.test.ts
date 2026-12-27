@@ -1,10 +1,11 @@
 import type { User } from '@supabase/supabase-js'
-import { fakeSupabase as server, type Row } from '@/__tests__/support/fakeSupabase'
+import { fakeSupabase as server, type Row, type SentRequest } from '@/__tests__/support/fakeSupabase'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useSyncStore } from '@/stores/useSyncStore'
 import { useTeasStore } from '@/stores/useTeasStore'
 import { useJournalsStore } from '@/stores/useJournalsStore'
 import { useBrewsStore } from '@/stores/useBrewsStore'
+import { useBrewSessionStore } from '@/stores/useBrewSessionStore'
 import { syncData } from '@/helpers/sync'
 import { toJournalRecord } from '@/helpers/records'
 import type { Tea } from '@/types/Tea'
@@ -291,48 +292,55 @@ describe("sync: another account's records left in this browser (F5)", () => {
     })
 })
 
-describe('sync: a change saved while the pull is in flight (A2)', () => {
-    function journal(id: string, overrides: Partial<Journal> = {}): Journal {
-        return { id, user_id: USER, teaId: 'tea-1', brew_preset_id: null, title: id, rating: 4, content: 'notes', images: [], dateAdded: T0, updated_at: T0, deleted_at: null, ...overrides }
-    }
+// Journals of the signed-in user, for the tests of changes saved while a sync runs.
 
-    function localJournals(journals: Journal[]) {
-        localStorage.setItem('journals', JSON.stringify(journals))
-        useJournalsStore.setState({ journals: JSON.parse(JSON.stringify(journals)) })
-    }
+function journal(id: string, overrides: Partial<Journal> = {}): Journal {
+    return { id, user_id: USER, teaId: 'tea-1', brew_preset_id: null, title: id, rating: 4, content: 'notes', images: [], dateAdded: T0, updated_at: T0, deleted_at: null, ...overrides }
+}
 
-    function storedJournals(): Journal[] {
-        return JSON.parse(localStorage.getItem('journals') ?? '[]')
-    }
+function localJournals(journals: Journal[]) {
+    localStorage.setItem('journals', JSON.stringify(journals))
+    useJournalsStore.setState({ journals: JSON.parse(JSON.stringify(journals)) })
+}
 
-    function byId(journals: Journal[] | null | undefined, id: string) {
-        return journals?.find(j => j.id === id)
-    }
+function storedJournals(): Journal[] {
+    return JSON.parse(localStorage.getItem('journals') ?? '[]')
+}
 
-    /** Runs `change` once, while the server answers the first read of the journals table. */
-    function duringPull(change: () => void) {
-        let done = false
-        server.failRead = table => {
-            if (table === 'journals' && !done) {
-                done = true
-                change()
-            }
-            return null
-        }
-    }
+function byId(journals: Journal[] | null | undefined, id: string) {
+    return journals?.find(j => j.id === id)
+}
 
-    /** Runs `change` with the device offline, so it starts no sync of its own. */
-    function offline(change: () => void) {
-        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-        try {
+/** Runs `change` once, while the server answers the first read of the journals table. */
+function duringPull(change: () => void) {
+    let done = false
+    server.failRead = table => {
+        if (table === 'journals' && !done) {
+            done = true
             change()
-        } finally {
-            Reflect.deleteProperty(navigator, 'onLine')
         }
+        return null
     }
+}
 
-    const sync = () => syncData<Journal>('journals', 'journals', toJournalRecord)
+/** Runs `change` with the device offline, so it starts no sync of its own. */
+function offline(change: () => void) {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
+    try {
+        change()
+    } finally {
+        Reflect.deleteProperty(navigator, 'onLine')
+    }
+}
 
+const sync = () => syncData<Journal>('journals', 'journals', toJournalRecord)
+
+/** The ids of the rows upserted to `table`, in the order the server answered them. */
+function upsertedIds(table: string) {
+    return server.writes.filter(w => w.table === table && w.op === 'upsert').map(w => (w.payload as Row[])[0].id)
+}
+
+describe('sync: a change saved while the pull is in flight (A2)', () => {
     it('an add made meanwhile stays in localStorage and in the returned records, is no failure of this sync, and the next sync sends it', async () => {
         const kept = journal('j-1')
         server.seed('journals', [kept] as unknown as Row[])
@@ -421,14 +429,48 @@ describe('sync: a change saved while the pull is in flight (A2)', () => {
         expect(useSyncStore.getState().justSynced).toBe(true)
     })
 
-    it('a delete made online meanwhile, of a record this sync is sending for the first time, is kept until a later sync sends it', async () => {
-        // Written on this device and never sent: this sync uploads it.
+    it('a delete made online meanwhile, before this sync reaches a record it would send for the first time, stops that upload; a later sync settles the deletion', async () => {
+        // Written on this device and never sent: this sync would upload it.
         const fresh = journal('j-new')
         localJournals([fresh])
         duringPull(() => useJournalsStore.getState().deleteJournal('j-new'))
 
-        // The delete's own sync pulls before this sync's upload lands, so the server has
-        // no such row yet: the deletion is not settled but kept, and neither sync failed.
+        // This sync finds the journal deleted when it comes to send it, so it sends nothing.
+        // The delete's own sync finds no such row on the server while this sync could still
+        // have been uploading it: the deletion is kept, not settled, and neither sync failed.
+        expect(await useJournalsStore.getState().syncJournals()).toBe(true)
+        await vi.waitFor(() => expect(useSyncStore.getState().activeSyncs).toBe(0))
+        expect(useSyncStore.getState().justSynced).toBe(true)
+
+        expect(server.writes).toEqual([])
+        expect(server.row('journals', 'j-new')).toBeUndefined()
+        expect(storedJournals()).toEqual([{ ...fresh, deleted_at: expect.any(String), updated_at: expect.any(String) }])
+        expect(useJournalsStore.getState().visibleJournals()).toEqual([])
+
+        // A later sync settles it: the server never had the row, so nothing is sent and the
+        // tombstone goes; the journal does not come back.
+        expect(await useJournalsStore.getState().syncJournals()).toBe(true)
+        expect(server.writes).toEqual([])
+        expect(server.row('journals', 'j-new')).toBeUndefined()
+        expect(storedJournals()).toEqual([])
+        expect(useJournalsStore.getState().visibleJournals()).toEqual([])
+    })
+
+    it("a delete made online while this sync's upload of that record is in flight is kept until a later sync sends it", async () => {
+        // Written on this device and never sent: this sync uploads it.
+        const fresh = journal('j-new')
+        localJournals([fresh])
+        // The upload has been sent when the delete is saved. The delete's own sync pulls
+        // and finishes before that upload lands, so the server has no such row for it yet.
+        let deleted = false
+        server.hold = request => {
+            if (request.op !== 'upsert' || deleted) return null
+            deleted = true
+            useJournalsStore.getState().deleteJournal('j-new')
+            return vi.waitFor(() => expect(useSyncStore.getState().activeSyncs).toBe(1))
+        }
+
+        // The deletion is not settled but kept, and neither sync failed.
         expect(await useJournalsStore.getState().syncJournals()).toBe(true)
         await vi.waitFor(() => expect(useSyncStore.getState().activeSyncs).toBe(0))
         expect(useSyncStore.getState().justSynced).toBe(true)
@@ -467,5 +509,328 @@ describe('sync: a change saved while the pull is in flight (A2)', () => {
         expect(ok).toBe(true)
         expect(storedJournals()).toEqual([a])
         expect(records).toEqual([a])
+    })
+})
+
+describe('sync: a copy this device replaced while the sync runs is never uploaded', () => {
+    it('a record edited, deleted or gone from the key while the sync uploads others is not uploaded in its old form', async () => {
+        // Written here and never sent: this sync would upload all four, one request at a time.
+        localJournals([journal('j-a'), journal('j-b'), journal('j-c'), journal('j-d')])
+        // While the upload of j-a is in flight, with no sync of their own: j-b edited and j-c
+        // deleted on this device, and another tab saves the list without j-d.
+        server.hold = request => {
+            if (request.op === 'upsert' && (request.payload as Row[])[0].id === 'j-a') {
+                offline(() => {
+                    useJournalsStore.getState().updateJournal('j-b', { title: 'Edited meanwhile' })
+                    useJournalsStore.getState().deleteJournal('j-c')
+                })
+                localStorage.setItem('journals', JSON.stringify(storedJournals().filter(j => j.id !== 'j-d')))
+            }
+            return null
+        }
+
+        const { records, ok } = await sync()
+
+        // A skipped upload is no failure.
+        expect(ok).toBe(true)
+        expect(upsertedIds('journals')).toEqual(['j-a'])
+        expect(server.row('journals', 'j-a')).toMatchObject({ title: 'j-a' })
+        expect(server.row('journals', 'j-b')).toBeUndefined()
+        expect(server.row('journals', 'j-c')).toBeUndefined()
+        expect(server.row('journals', 'j-d')).toBeUndefined()
+        // The changes stay on this device for the next sync.
+        const edited = byId(storedJournals(), 'j-b')
+        expect(edited).toMatchObject({ title: 'Edited meanwhile' })
+        expect(byId(records, 'j-b')).toEqual(edited)
+        expect(byId(storedJournals(), 'j-c')?.deleted_at).toEqual(expect.any(String))
+        expect(byId(storedJournals(), 'j-d')).toBeUndefined()
+
+        // The next sync sends the edit; the deletion of a row the server never had is settled.
+        server.hold = () => null
+        expect((await sync()).ok).toBe(true)
+        expect(upsertedIds('journals')).toEqual(['j-a', 'j-b'])
+        expect(server.row('journals', 'j-b')).toMatchObject({ title: 'Edited meanwhile', updated_at: edited!.updated_at })
+        expect(server.row('journals', 'j-c')).toBeUndefined()
+        expect(server.row('journals', 'j-d')).toBeUndefined()
+        expect(storedJournals().map(j => j.id).sort()).toEqual(['j-a', 'j-b'])
+    })
+
+    it("a copy saved meanwhile with the same updated_at as this sync's copy is kept, and the next sync sends it", async () => {
+        server.seed('journals', [journal('j-1')] as unknown as Row[])
+        const mine = journal('j-1', { title: 'Written here', updated_at: T1 })
+        localJournals([mine])
+        // Saved in the same millisecond as the copy this sync read: the later save.
+        const later = { ...mine, title: 'Saved meanwhile' }
+        duringPull(() => localStorage.setItem('journals', JSON.stringify([later])))
+
+        const { records, ok } = await sync()
+
+        expect(ok).toBe(true)
+        expect(server.writes).toEqual([])
+        expect(server.row('journals', 'j-1')).toMatchObject({ title: 'j-1', updated_at: T0 })
+        expect(storedJournals()).toEqual([later])
+        expect(records).toEqual([later])
+
+        expect((await sync()).ok).toBe(true)
+        expect(server.row('journals', 'j-1')).toMatchObject({ title: 'Saved meanwhile', updated_at: T1 })
+        expect(upsertedIds('journals')).toEqual(['j-1'])
+    })
+
+    describe('ending a brew session online', () => {
+        const START = Date.parse('2026-11-14T09:00:00Z')
+        const ENDED = START + 61_000
+        const brewRow = { id: 'b-1', user_id: USER, teaId: 'tea-1', startedAt: T0, infusions: [], created_at: T0, updated_at: T0, deleted_at: null }
+
+        beforeEach(() => {
+            vi.useFakeTimers({ now: START, toFake: ['Date'] })
+        })
+
+        afterEach(() => {
+            useBrewSessionStore.getState().clearSession()
+            vi.useRealTimers()
+        })
+
+        /** Holds the n-th brews request that `matches` until only one brews sync, the one waiting for it, is left running. */
+        function holdUntilTheOtherSyncEnds(matches: (request: SentRequest) => boolean, n = 1) {
+            let seen = 0
+            server.hold = request => {
+                if (request.table !== 'brews' || !matches(request) || ++seen !== n) return null
+                return vi.waitFor(() => expect(useSyncStore.getState().activeSyncs).toBe(1))
+            }
+        }
+
+        const orderings: [string, () => void][] = [
+            ['in the order they were sent', () => {}],
+            ["with the first sync's pull held until the second sync has ended", () => holdUntilTheOtherSyncEnds(r => r.op === 'select')],
+            ["with the second sync's pull held until the first sync has ended", () => holdUntilTheOtherSyncEnds(r => r.op === 'select', 2)],
+            ['with the first upload held until the other sync has ended', () => holdUntilTheOtherSyncEnds(r => r.op === 'upsert')],
+        ]
+
+        it.each(orderings)('the brew keeps its last infusion and its end everywhere, with the requests answered %s', async (_, order) => {
+            server.seed('brews', [brewRow] as unknown as Row[])
+            localStorage.setItem('brews', JSON.stringify([brewRow]))
+            useBrewsStore.setState({ brews: JSON.parse(JSON.stringify([brewRow])) })
+            useBrewSessionStore.getState().startSession('b-1', null)
+            useBrewSessionStore.getState().startRun(60)
+            vi.setSystemTime(ENDED)
+            order()
+
+            // What BrewTimer's handleEndSession does: two saves of the brew in the same
+            // millisecond, each starting a sync of its own.
+            useBrewSessionStore.getState().finishRun(Date.now())
+            useBrewsStore.getState().updateBrew('b-1', { finishedAt: new Date() })
+            expect(useSyncStore.getState().activeSyncs).toBe(2)
+            await vi.waitFor(() => expect(useSyncStore.getState().activeSyncs).toBe(0))
+
+            const ended = (brew: { id: string, infusions?: unknown, finishedAt?: unknown } | undefined) => {
+                expect(brew?.infusions).toEqual([{ number: 1, actualTime: 60 }])
+                expect(new Date(brew?.finishedAt as string).getTime()).toBe(ENDED)
+            }
+            ended(useBrewsStore.getState().brews.find(b => b.id === 'b-1'))
+            ended(JSON.parse(localStorage.getItem('brews') ?? '[]').find((b: Row) => b.id === 'b-1'))
+            ended(server.row('brews', 'b-1'))
+            // The copy without its end was never sent.
+            const uploads = server.writes.filter(w => w.table === 'brews' && w.op === 'upsert').map(w => (w.payload as Row[])[0])
+            expect(uploads).not.toEqual([])
+            expect(uploads.filter(b => !b.finishedAt)).toEqual([])
+        })
+    })
+})
+
+describe('sync: writes of one record reach the server in the order they were made', () => {
+    // Holds the first upload to `table` until release(); `sent` lists every write as the app sends it.
+    function holdFirstUpload(table: string) {
+        const sent: string[] = []
+        let release = () => {}
+        let onHeld = () => {}
+        const held = new Promise<void>(resolve => { onHeld = resolve })
+        server.hold = request => {
+            if (request.table !== table || request.op === 'select') return null
+            sent.push(request.op)
+            if (sent.length > 1) return null
+            onHeld()
+            return new Promise<void>(resolve => { release = resolve })
+        }
+        return { sent, held, release: () => release() }
+    }
+
+    const syncsIdle = () => vi.waitFor(() => expect(useSyncStore.getState().activeSyncs).toBe(0))
+
+    function journal(id: string, overrides: Partial<Journal> = {}): Journal {
+        return { id, user_id: USER, teaId: 'tea-1', brew_preset_id: null, title: id, rating: 4, content: 'notes', images: [], dateAdded: T0, updated_at: T0, deleted_at: null, ...overrides }
+    }
+
+    function editedHere() {
+        const edited = journal('j-1', { title: 'First edit', updated_at: T1 })
+        server.seed('journals', [journal('j-1')] as unknown as Row[])
+        localStorage.setItem('journals', JSON.stringify([edited]))
+        useJournalsStore.setState({ journals: [edited] })
+    }
+
+    it("a delete saved while an earlier edit's upload is in flight waits for it, and is not undone by it", async () => {
+        editedHere()
+        const upload = holdFirstUpload('journals')
+        const first = useJournalsStore.getState().syncJournals()
+        await upload.held
+
+        useJournalsStore.getState().deleteJournal('j-1')
+        await settle()
+        expect(upload.sent).toEqual(['upsert'])
+
+        upload.release()
+        await first
+        await syncsIdle()
+        expect(upload.sent).toEqual(['upsert', 'update'])
+        expect(server.row('journals', 'j-1')?.deleted_at).toEqual(expect.any(String))
+
+        await useJournalsStore.getState().syncJournals()
+        expect(useJournalsStore.getState().visibleJournals()).toEqual([])
+    })
+
+    it("an edit saved while an earlier edit's upload is in flight is the last one the server receives", async () => {
+        editedHere()
+        const upload = holdFirstUpload('journals')
+        const first = useJournalsStore.getState().syncJournals()
+        await upload.held
+
+        useJournalsStore.getState().updateJournal('j-1', { title: 'Second edit' })
+        await settle()
+        expect(upload.sent).toEqual(['upsert'])
+
+        upload.release()
+        await first
+        await syncsIdle()
+        expect(server.writes.filter(w => w.op === 'upsert').map(w => (w.payload as Row[])[0].title)).toEqual(['First edit', 'Second edit'])
+        expect(server.row('journals', 'j-1')?.title).toBe('Second edit')
+        expect(useJournalsStore.getState().journals[0].title).toBe('Second edit')
+    })
+
+    it('an earlier upload that fails does not stop the write waiting for it', async () => {
+        editedHere()
+        const upload = holdFirstUpload('journals')
+        let failed = false
+        server.failWrite = call => {
+            if (call.op !== 'upsert' || failed) return null
+            failed = true
+            return { message: 'Failed to fetch' }
+        }
+        const first = useJournalsStore.getState().syncJournals()
+        await upload.held
+        useJournalsStore.getState().updateJournal('j-1', { title: 'Second edit' })
+        await settle()
+
+        upload.release()
+        expect(await first).toBe(false)
+        await syncsIdle()
+        expect(server.row('journals', 'j-1')?.title).toBe('Second edit')
+    })
+
+    it('a write still waiting when the user signs out is not sent', async () => {
+        editedHere()
+        const upload = holdFirstUpload('journals')
+        const first = useJournalsStore.getState().syncJournals()
+        await upload.held
+        useJournalsStore.getState().updateJournal('j-1', { title: 'Second edit' })
+        await settle()
+
+        await useAuthStore.getState().signOut()
+        upload.release()
+        await first
+        await settle()
+        expect(upload.sent).toEqual(['upsert'])
+    })
+
+    it('ending a brew session while the upload of its last infusion is in flight keeps the end on the server', async () => {
+        const START = Date.parse('2026-11-14T09:00:00Z')
+        const row = { id: 'b-1', user_id: USER, teaId: 'tea-1', startedAt: T0, infusions: [], created_at: T0, updated_at: T0, deleted_at: null }
+        vi.useFakeTimers({ now: START, toFake: ['Date'] })
+        try {
+            server.seed('brews', [row] as unknown as Row[])
+            localStorage.setItem('brews', JSON.stringify([row]))
+            useBrewsStore.setState({ brews: JSON.parse(JSON.stringify([row])) })
+            useBrewSessionStore.getState().startSession('b-1', null)
+            useBrewSessionStore.getState().startRun(null)
+
+            // Stop, then End session 300 ms later.
+            const upload = holdFirstUpload('brews')
+            vi.setSystemTime(START + 61_000)
+            useBrewSessionStore.getState().finishRun(Date.now())
+            await upload.held
+            vi.setSystemTime(START + 61_300)
+            useBrewsStore.getState().updateBrew('b-1', { finishedAt: new Date() })
+            await settle()
+            expect(upload.sent).toEqual(['upsert'])
+            upload.release()
+            await syncsIdle()
+
+            expect(server.row('brews', 'b-1')).toMatchObject({ finishedAt: expect.any(String), infusions: [{ number: 1, actualTime: 61 }] })
+        } finally {
+            useBrewSessionStore.getState().clearSession()
+            vi.useRealTimers()
+        }
+    })
+})
+
+describe('sync: a sync that signOut() overtakes', () => {
+    it('sends no further upsert or tombstone, stores nothing and returns no records', async () => {
+        local([tea('a', { updated_at: T1 }), tea('b', { updated_at: T1 }), tea('c', { deleted_at: T1, updated_at: T1 })])
+        remote([tea('c')])
+        // The user signs out while the upload of a is in flight; it lands after the sign-out.
+        let signingOut: Promise<void> | null = null
+        let signedOut = false
+        const sentAfterSignOut: string[] = []
+        server.hold = request => {
+            if (signedOut) sentAfterSignOut.push(`${request.op} ${request.table}`)
+            if (request.op !== 'upsert' || signingOut) return null
+            signingOut = useAuthStore.getState().signOut().then(() => { signedOut = true })
+            return signingOut
+        }
+
+        const result = await syncData<Tea>('teas', 'teas')
+
+        expect(signedOut).toBe(true)
+        expect(sentAfterSignOut).toEqual([])
+        // Only the upload in flight at the sign-out reached the server (refused: nobody signed in).
+        expect(server.writes.map(w => w.op)).toEqual(['upsert'])
+        expect(upsertedIds('teas')).toEqual(['a'])
+        expect(server.row('teas', 'a')).toBeUndefined()
+        expect(server.row('teas', 'b')).toBeUndefined()
+        expect(server.row('teas', 'c')?.deleted_at).toBeNull()
+        expect(result.records).toBeNull()
+        expect(localStorage.getItem('teas')).toBeNull()
+        expect(useSyncStore.getState()).toMatchObject({ isSyncing: false, justSynced: false, lastSync: null, activeSyncs: 0 })
+    })
+
+    it('sends no further upsert even when the browser refused to remove the stored list', async () => {
+        local([tea('a', { updated_at: T1 }), tea('b', { updated_at: T1 })])
+        vi.spyOn(Object.getPrototypeOf(localStorage) as Storage, 'removeItem').mockImplementation(() => { throw new DOMException('Denied', 'SecurityError') })
+        let signingOut: Promise<void> | null = null
+        server.hold = request => {
+            if (request.op !== 'upsert' || signingOut) return null
+            signingOut = useAuthStore.getState().signOut()
+            return signingOut
+        }
+
+        await syncData<Tea>('teas', 'teas')
+
+        expect(storedTeas().map(t => t.id)).toEqual(['a', 'b'])
+        expect(upsertedIds('teas')).toEqual(['a'])
+    })
+
+    it("sets no lastSync in the emptied store, even when it had nothing to write", async () => {
+        remote([tea('a')])
+        // The user signs out while the pull is in flight.
+        let signingOut: Promise<void> | null = null
+        server.hold = request => {
+            if (request.op !== 'select' || signingOut) return null
+            signingOut = useAuthStore.getState().signOut()
+            return signingOut
+        }
+
+        await useTeasStore.getState().syncTeas()
+
+        expect(signingOut).not.toBeNull()
+        expect(useTeasStore.getState()).toMatchObject({ teas: [], lastSync: null })
+        expect(localStorage.getItem('teas')).toBeNull()
     })
 })

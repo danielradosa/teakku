@@ -10,3 +10,10 @@ export const BREW_SESSION_KEY = 'brewSession'
  * removes it.
  */
 export const LANGUAGE_KEY = 'language'
+
+/**
+ * The sign-out marker: signOut() writes the time of the sign-out here and
+ * removes it at once, so the app's other open tabs get storage events for it
+ * and empty themselves too (helpers/signOut). Nothing is left behind.
+ */
+export const SIGN_OUT_KEY = 'signOut'

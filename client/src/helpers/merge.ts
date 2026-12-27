@@ -1,6 +1,13 @@
+/**
+ * Reconciles two copies of a list: a tombstone wins over a live row, otherwise
+ * the newer updated_at. On a tie the remote copy wins, unless `localWinsTies`:
+ * for callers whose `local` is the later save (syncData's write-back, a list
+ * the browser refused to store).
+ */
 export function mergeRecords<T extends { id: string; updated_at?: string; deleted_at?: string | null }>(
     local: T[],
-    remote: T[]
+    remote: T[],
+    localWinsTies = false
 ): T[] {
     const merged = new Map<string, T>();
 
@@ -27,7 +34,7 @@ export function mergeRecords<T extends { id: string; updated_at?: string; delete
             continue;
         }
 
-        merged.set(l.id, localTime > remoteTime ? l : r);
+        merged.set(l.id, localTime > remoteTime || (localWinsTies && localTime === remoteTime) ? l : r);
     }
 
     return Array.from(merged.values());

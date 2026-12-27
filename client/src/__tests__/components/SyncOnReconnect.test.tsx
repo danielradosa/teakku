@@ -141,6 +141,44 @@ describe('SyncOnReconnect', () => {
         })
     })
 
+    it('shows no toast and sets no line for a round that a sign-out overtook, which sends no write after it', async () => {
+        // The user signs out while the round's first teas upload is in flight; with nobody
+        // signed in the server refuses every write after that. The brews pull is answered
+        // only after the sign-out, so that sync has nothing to write and ends after it.
+        let signingOut: Promise<void> | null = null
+        let signedOut = false
+        let releaseBrews!: () => void
+        const brewsHeld = new Promise<void>(resolve => { releaseBrews = resolve })
+        const sentAfterSignOut: string[] = []
+        server.hold = request => {
+            if (signedOut) sentAfterSignOut.push(`${request.op} ${request.table}`)
+            if (request.table === 'brews' && request.op === 'select') return brewsHeld
+            if (request.table !== 'teas' || request.op !== 'upsert' || signingOut) return null
+            signingOut = useAuthStore.getState().signOut().then(() => {
+                signedOut = true
+                releaseBrews()
+            })
+            return signingOut
+        }
+
+        const view = render(<SyncOnReconnect />)
+        await settle()
+
+        expect(signedOut).toBe(true)
+        expect(sentAfterSignOut.filter(request => !request.startsWith('select'))).toEqual([])
+        // Of the teas, only the upload in flight at the sign-out reached the server (refused).
+        expect(server.writes.filter(w => w.table === 'teas')).toHaveLength(1)
+        expect(server.reads.some(r => r.table === 'brews')).toBe(true)
+        expect(toast.error).not.toHaveBeenCalled()
+        expect(screen.queryByText(/Connection lost/)).toBeNull()
+        expect(useTeasStore.getState()).toMatchObject({ teas: [], lastSync: null })
+        expect(useJournalsStore.getState()).toMatchObject({ journals: [], lastSync: null })
+        expect(useBrewsStore.getState()).toMatchObject({ brews: [], presets: [], lastSync: null })
+        expect(useSyncStore.getState()).toMatchObject({ isSyncing: false, justSynced: false, lastSync: null, activeSyncs: 0 })
+
+        view.unmount()
+    })
+
     it('shows no toast when every write went through', async () => {
         const view = render(<SyncOnReconnect />)
         await settle()

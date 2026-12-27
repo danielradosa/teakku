@@ -6,6 +6,16 @@ import DesktopSidebarDummy from '@/components/layout/DesktopSidebarDummy'
 import i18n from '@/lang'
 import { LANGUAGE_KEY } from '@/helpers/storageKeys'
 
+// The theme the last settings load cached on this device; none (the default
+// theme) when the browser refuses localStorage.
+function cachedTheme(): string | null {
+    try {
+        return localStorage.getItem('theme')
+    } catch {
+        return null
+    }
+}
+
 export default function AppInitializer({ children }: { children: React.ReactNode }) {
     const initAuth = useAuthStore((s) => s.initAuth)
     const { settings } = useSettingsStore()
@@ -35,8 +45,7 @@ export default function AppInitializer({ children }: { children: React.ReactNode
     }
 
     useEffect(() => {
-        const savedTheme = localStorage.getItem('theme')
-        applyTheme(savedTheme)
+        applyTheme(cachedTheme())
     }, [])
 
     useEffect(() => {
@@ -54,7 +63,12 @@ export default function AppInitializer({ children }: { children: React.ReactNode
     useEffect(() => {
         if (settings?.theme) {
             applyTheme(settings.theme)
-            localStorage.setItem('theme', settings.theme)
+            // Cached for the next cold load; a refusal costs only that.
+            try {
+                localStorage.setItem('theme', settings.theme)
+            } catch (err) {
+                console.warn('⚠️ localStorage refused to cache the theme', err)
+            }
         }
     }, [settings?.theme])
 

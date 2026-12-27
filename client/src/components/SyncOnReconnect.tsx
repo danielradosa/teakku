@@ -6,6 +6,7 @@ import { useBrewsStore } from '@/stores/useBrewsStore'
 import { useSettingsStore } from '@/stores/useSettingsStore'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { initAllRealtime, stopAllRealtime } from '@/helpers/realtimeStores'
+import { signOutCount } from '@/helpers/signOut'
 import { t } from 'i18next'
 
 function SyncOnReconnect() {
@@ -23,6 +24,10 @@ function SyncOnReconnect() {
         if (!userId) return
 
         const doSync = async () => {
+            // A round that a sign-out overtook reports nothing, whatever its tables
+            // report: its writes stopped and the previous account is gone.
+            const signOuts = signOutCount()
+            const overtaken = () => signOutCount() !== signOuts
             try {
                 const results = await Promise.all([
                     syncTeas(),
@@ -32,9 +37,10 @@ function SyncOnReconnect() {
                     syncSettings(),
                 ])
                 // A table whose pull or writes failed reports false; one toast covers the round.
-                if (results.includes(false)) toast.error(t('sync_failed_toast'), { duration: 4000 })
+                if (results.includes(false) && !overtaken()) toast.error(t('sync_failed_toast'), { duration: 4000 })
             } catch (err) {
                 console.error('❌ Sync error:', err)
+                if (overtaken()) return
                 toast.error(t('sync_failed_toast'), { duration: 4000 })
                 setStatus('offline')
             } finally {

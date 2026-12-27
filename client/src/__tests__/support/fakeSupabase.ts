@@ -5,7 +5,8 @@
  * (`select … eq … order … range`, `upsert`, `update … eq`, `insert … select … single`,
  * `maybeSingle`), realtime channels as no-ops, and the storage calls of the
  * tea photo flow. A test can cap the rows one select returns (as PostgREST's
- * max-rows does), make chosen reads or writes fail, and inspect every call.
+ * max-rows does), make chosen reads or writes fail, hold a request back until
+ * others have been answered (`hold`), and inspect every call.
  *
  * Writes to the synced tables are checked against their columns (`TABLES`,
  * from supabase/schema-snapshot.sql) the way the server checks them, so a
@@ -196,6 +197,16 @@ export interface SignCall {
     expiresIn: number
 }
 
+/** A request as the app sends it, before the server has answered it. */
+export interface SentRequest {
+    table: string
+    op: 'select' | 'insert' | 'upsert' | 'update'
+    payload: unknown
+    filters: Filter[]
+    /** A select's first row (its range), else null. */
+    from: number | null
+}
+
 type WriteFailer = (call: WriteCall, row: Row | null) => FakeError | null
 
 // The id of the user signed in to the app's auth store, as the access token the
@@ -244,16 +255,19 @@ class FakeQuery implements PromiseLike<Result> {
         onfulfilled?: ((value: Result) => A | PromiseLike<A>) | null,
         onrejected?: ((reason: unknown) => B | PromiseLike<B>) | null,
     ): PromiseLike<A | B> {
+        const answer = () => this.server.run(this.table, {
+            op: this.op,
+            payload: this.payload,
+            filters: this.filters,
+            order: this.orderBy,
+            from: this.rangeFrom,
+            to: this.rangeTo,
+            single: this.singleMode,
+        })
+        // Sent now (the app awaits it); answered once a hold the test placed on it lets it through.
+        const held = this.server.hold({ table: this.table, op: this.op, payload: this.payload, filters: [...this.filters], from: this.rangeFrom })
         return Promise.resolve()
-            .then(() => this.server.run(this.table, {
-                op: this.op,
-                payload: this.payload,
-                filters: this.filters,
-                order: this.orderBy,
-                from: this.rangeFrom,
-                to: this.rangeTo,
-                single: this.singleMode,
-            }))
+            .then(() => (held ? held.then(answer) : answer()))
             .then(onfulfilled, onrejected)
     }
 }
@@ -273,6 +287,14 @@ export class FakeSupabase {
     failRead: (table: string) => FakeError | null = () => null
     /** Return an error to make that write fail (for a row-level check, `row` is the row written). */
     failWrite: WriteFailer = () => null
+    /**
+     * Called with every request as the app sends it. Return a promise to hold
+     * that request back: the server answers it (reads or writes the rows,
+     * checks it, records it in `reads` / `writes`) only once the promise has
+     * settled, so a request sent later can be answered first. null answers it
+     * at once, as without a hold.
+     */
+    hold: (request: SentRequest) => Promise<unknown> | null = () => null
     /**
      * The owner-only policies of supabase/schema-snapshot.sql, for the tables in
      * `TABLES`: a select or an update sees only rows whose user_id is the
@@ -301,6 +323,10 @@ export class FakeSupabase {
 
     readonly client = {
         from: (table: string) => new FakeQuery(this, table),
+        // Only the call useAuthStore.signOut() makes; tests sign in through the store.
+        auth: {
+            signOut: () => Promise.resolve({ error: null }),
+        },
         channel: () => {
             const channel = { on: () => channel, subscribe: () => channel }
             return channel
@@ -346,6 +372,7 @@ export class FakeSupabase {
         this.writes = []
         this.failRead = () => null
         this.failWrite = () => null
+        this.hold = () => null
         this.rowLevelSecurity = true
         this.authUid = null
         this.files = new Map()

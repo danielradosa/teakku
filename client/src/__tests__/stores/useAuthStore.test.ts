@@ -1,5 +1,6 @@
 import { AuthApiError, AuthRetryableFetchError } from '@supabase/supabase-js'
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
+import { SIGN_OUT_KEY } from '@/helpers/storageKeys'
 
 const auth = vi.hoisted(() => ({
     getSession: vi.fn(),
@@ -326,6 +327,53 @@ describe('useAuthStore', () => {
         })
     })
 
+    describe('when getSession throws at start-up', () => {
+        it('still listens for auth events, once, keeps the cached user against an empty INITIAL_SESSION, and follows later events', async () => {
+            const cached = makeSession('user-1')
+            storeSession(cached)
+            const useAuthStore = await loadStore()
+            const failure = new Error('lock timeout')
+            auth.getSession.mockRejectedValue(failure)
+
+            // AppInitializer logs the failure and starts the app with this state.
+            await expect(useAuthStore.getState().initAuth()).rejects.toBe(failure)
+
+            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(1)
+            expect(useAuthStore.getState()).toMatchObject({
+                user: { id: 'user-1' },
+                session: { access_token: cached.access_token },
+                initialized: true,
+                loading: false,
+            })
+
+            // As on an offline cold start: auth-js's INITIAL_SESSION without a session
+            // does not sign out the user kept from the cache.
+            authListener()('INITIAL_SESSION', null)
+            expect(useAuthStore.getState().session?.access_token).toBe(cached.access_token)
+
+            const refreshed = makeSession('user-1', 'refreshed-token')
+            authListener()('TOKEN_REFRESHED', refreshed)
+            expect(useAuthStore.getState().session).toEqual(refreshed)
+
+            authListener()('SIGNED_OUT', null)
+            expect(useAuthStore.getState()).toMatchObject({ user: null, session: null })
+        })
+
+        it('without a cached session, starts signed out and follows a later sign-in', async () => {
+            const useAuthStore = await loadStore()
+            auth.getSession.mockRejectedValue(new Error('lock timeout'))
+
+            await expect(useAuthStore.getState().initAuth()).rejects.toThrow('lock timeout')
+
+            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(1)
+            expect(useAuthStore.getState()).toMatchObject({ user: null, session: null, initialized: true, loading: false })
+
+            const fresh = makeSession('user-2')
+            authListener()('SIGNED_IN', fresh)
+            expect(useAuthStore.getState()).toMatchObject({ user: fresh.user, session: fresh })
+        })
+    })
+
     it('signOut clears only app-owned keys', async () => {
         storeSession(makeSession('user-1'))
         for (const key of ['teas', 'brews', 'presets', 'journals', 'theme', 'language', 'unrelated']) {
@@ -442,6 +490,130 @@ describe('useAuthStore', () => {
             expect(s.useSettingsStore.getState().settings).toBeNull()
         })
 
+        it('tells the other tabs, also when the account had no stored lists, and leaves no marker behind', async () => {
+            storeSession(makeSession('user-1'))
+            const useAuthStore = await loadStore()
+            auth.signOut.mockResolvedValue({ error: null })
+            const setItem = vi.spyOn(Object.getPrototypeOf(localStorage) as Storage, 'setItem')
+            try {
+                await useAuthStore.getState().signOut()
+
+                // Each change of a key fires a storage event in every other tab of the app.
+                expect(setItem).toHaveBeenCalledWith(SIGN_OUT_KEY, expect.any(String))
+                expect(localStorage.getItem(SIGN_OUT_KEY)).toBeNull()
+            } finally {
+                setItem.mockRestore()
+            }
+        })
+
+        it('tells the other tabs before it removes the lists, so a sync there stores nothing once they are gone', async () => {
+            const s = await loadSignedIn()
+            const proto = Object.getPrototypeOf(localStorage) as Storage
+            const setItem = vi.spyOn(proto, 'setItem')
+            const removeItem = vi.spyOn(proto, 'removeItem')
+            try {
+                await s.useAuthStore.getState().signOut()
+
+                const told = setItem.mock.calls.findIndex(([key]) => key === SIGN_OUT_KEY)
+                const listRemoved = removeItem.mock.calls.findIndex(([key]) => key === 'teas')
+                expect(told).toBeGreaterThanOrEqual(0)
+                expect(listRemoved).toBeGreaterThanOrEqual(0)
+                expect(setItem.mock.invocationCallOrder[told]).toBeLessThan(removeItem.mock.invocationCallOrder[listRemoved])
+            } finally {
+                setItem.mockRestore()
+                removeItem.mockRestore()
+            }
+        })
+
+        it('still signs this tab out fully when the browser refuses to store the marker', async () => {
+            const s = await loadSignedIn()
+            s.useSettingsStore.setState({ settings })
+            const refused = vi.spyOn(Object.getPrototypeOf(localStorage) as Storage, 'setItem').mockImplementation(() => {
+                throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+            })
+            const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            try {
+                await expect(s.useAuthStore.getState().signOut()).resolves.toBeUndefined()
+
+                expect(s.useAuthStore.getState()).toMatchObject({ user: null, session: null })
+                expect(s.useTeasStore.getState().teas).toEqual([])
+                expect(s.useSettingsStore.getState().settings).toBeNull()
+                expect(Object.keys(localStorage)).toEqual([])
+                expect(warned).toHaveBeenCalled()
+            } finally {
+                refused.mockRestore()
+                warned.mockRestore()
+            }
+        })
+
+        describe('when the browser refuses localStorage', () => {
+            const storageProto = () => Object.getPrototypeOf(localStorage) as Storage
+
+            async function expectSignedOutFully(s: Awaited<ReturnType<typeof loadSignedIn>>) {
+                await expect(s.useAuthStore.getState().signOut()).resolves.toBeUndefined()
+                expect(auth.signOut).toHaveBeenCalledOnce()
+                expect(s.useAuthStore.getState()).toMatchObject({ user: null, session: null })
+                expect(s.useTeasStore.getState().teas).toEqual([])
+                expect(s.useJournalsStore.getState().journals).toEqual([])
+                expect(s.useBrewsStore.getState()).toMatchObject({ brews: [], presets: [] })
+                expect(s.useSettingsStore.getState().settings).toBeNull()
+                expect(s.useSyncStore.getState()).toMatchObject({ justSynced: false, lastSync: null })
+            }
+
+            it('signOut() still resolves, signed out and emptied, when removing a key throws', async () => {
+                const s = await loadSignedIn()
+                s.useSettingsStore.setState({ settings })
+                const refused = vi.spyOn(storageProto(), 'removeItem').mockImplementation(() => {
+                    throw new DOMException('The operation is insecure.', 'SecurityError')
+                })
+                const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+                try {
+                    await expectSignedOutFully(s)
+                } finally {
+                    refused.mockRestore()
+                    warned.mockRestore()
+                }
+            })
+
+            it('signOut() still resolves, signed out and emptied, when listing the keys throws', async () => {
+                const s = await loadSignedIn()
+                s.useSettingsStore.setState({ settings })
+                const real = localStorage
+                const unlistable = new Proxy(real, {
+                    ownKeys: () => { throw new DOMException('The operation is insecure.', 'SecurityError') },
+                    get: (target, name) => {
+                        const value = Reflect.get(target, name, target)
+                        return typeof value === 'function' ? value.bind(target) : value
+                    },
+                })
+                vi.stubGlobal('localStorage', unlistable)
+                const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+                try {
+                    expect(() => Object.keys(localStorage)).toThrow()
+                    await expectSignedOutFully(s)
+                    // The app's own keys still went.
+                    expect(real.getItem('teas')).toBeNull()
+                } finally {
+                    vi.unstubAllGlobals()
+                    warned.mockRestore()
+                }
+            })
+
+            it("signOut() still resolves, signed out and emptied, when the auth client's own sign-out throws", async () => {
+                // auth-js removes its stored session itself, through the same storage.
+                const s = await loadSignedIn()
+                s.useSettingsStore.setState({ settings })
+                auth.signOut.mockRejectedValue(new DOMException('The operation is insecure.', 'SecurityError'))
+                const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+                try {
+                    await expectSignedOutFully(s)
+                    expect(Object.keys(localStorage)).toEqual([])
+                } finally {
+                    warned.mockRestore()
+                }
+            })
+        })
+
         it('also of a brew that realtime delivered just before signOut() ran, once its wait ends', async () => {
             const s = await loadSignedIn()
             const channels = fakeRealtime()
@@ -466,6 +638,75 @@ describe('useAuthStore', () => {
             } finally {
                 vi.useRealTimers()
             }
+        })
+
+        describe('when another tab signs out', () => {
+            // What this tab sees of signOut() in another tab: the storage events of its
+            // sign-out marker, then of its removal of the app's keys.
+            function signOutInAnotherTab() {
+                const events = [
+                    new StorageEvent('storage', { key: SIGN_OUT_KEY, oldValue: null, newValue: '2026-11-16T12:00:00.000Z' }),
+                    new StorageEvent('storage', { key: SIGN_OUT_KEY, oldValue: '2026-11-16T12:00:00.000Z', newValue: null }),
+                ]
+                for (const key of Object.keys(localStorage)) {
+                    if (!['teas', 'brews', 'presets', 'journals', 'theme', 'language', 'brewSession'].includes(key) && !key.startsWith('sb-')) continue
+                    events.push(new StorageEvent('storage', { key, oldValue: localStorage.getItem(key), newValue: null }))
+                    localStorage.removeItem(key)
+                }
+                events.forEach(event => window.dispatchEvent(event))
+            }
+
+            it('empties the lists, the settings and the sync line here, without asking the auth server or removing keys', async () => {
+                const s = await loadSignedIn()
+                s.useSettingsStore.setState({ settings })
+                s.useSyncStore.getState().startSync()
+                s.useSyncStore.getState().finishSync(true)
+                localStorage.setItem('unrelated', 'kept')
+
+                window.dispatchEvent(new StorageEvent('storage', { key: SIGN_OUT_KEY, oldValue: null, newValue: '2026-11-16T12:00:00.000Z' }))
+
+                expect(s.useTeasStore.getState().teas).toEqual([])
+                expect(s.useJournalsStore.getState().journals).toEqual([])
+                expect(s.useBrewsStore.getState()).toMatchObject({ brews: [], presets: [] })
+                expect(s.useSettingsStore.getState().settings).toBeNull()
+                expect(s.useSyncStore.getState()).toMatchObject({ isSyncing: false, justSynced: false, lastSync: null, activeSyncs: 0 })
+                expect(auth.signOut).not.toHaveBeenCalled()
+                // The keys are the other tab's to remove.
+                expect(Object.keys(localStorage).sort()).toEqual(['brews', 'journals', 'presets', STORAGE_KEY, 'teas', 'unrelated'].sort())
+            })
+
+            it('drops a sync running here: it stores nothing of the previous account', async () => {
+                const s = await loadSignedIn()
+                server.from.mockImplementation(() => slowTable([tea('tea-1'), tea('tea-2')]))
+                const syncing = s.useTeasStore.getState().syncTeas()
+                await flush()
+                expect(s.useSyncStore.getState().isSyncing).toBe(true)
+
+                signOutInAnotherTab()
+                await releaseRead()
+                await syncing
+
+                expect(s.useTeasStore.getState()).toMatchObject({ teas: [], lastSync: null })
+                expect(localStorage.getItem('teas')).toBeNull()
+                expect(s.useSyncStore.getState()).toMatchObject({ isSyncing: false, justSynced: false, lastSync: null, activeSyncs: 0 })
+            })
+
+            it('but a session that ends without signOut(), its auth-token key removed, empties nothing', async () => {
+                const s = await loadSignedIn()
+                s.useSettingsStore.setState({ settings })
+                s.useSyncStore.getState().startSync()
+                s.useSyncStore.getState().finishSync(true)
+
+                const oldValue = localStorage.getItem(STORAGE_KEY)
+                localStorage.removeItem(STORAGE_KEY)
+                window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, oldValue, newValue: null }))
+
+                expect(s.useTeasStore.getState().teas).toHaveLength(1)
+                expect(s.useJournalsStore.getState().journals).toHaveLength(1)
+                expect(s.useBrewsStore.getState()).toMatchObject({ brews: [{ id: 'b-1' }], presets: [{ id: 'p-1' }] })
+                expect(s.useSettingsStore.getState().settings).toEqual(settings)
+                expect(s.useSyncStore.getState()).toMatchObject({ justSynced: true, lastSync: expect.any(String) })
+            })
         })
     })
 })
