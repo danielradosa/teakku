@@ -196,7 +196,7 @@ Current themes:
 
 ### Loading / sync feedback
 
-- `Loader.tsx` wraps `react-spinners`; defaults to small inline (`size={16}`, `inline={true}`).
+- `Loader.tsx` draws a spinning tea leaf (inline SVG); defaults to small inline (`size={16}`, `inline={true}`).
 - Sync state UI lives in `DesktopSidebar` footer: spinner + "syncing…", check + "just synced", or quiet "synced at HH:MM:SS".
 - `SyncOnReconnect` shows a tiny inline message on connection loss/regain (`❌ connection lost` / `🌐 connection back`) and auto-hides after 2s.
 - Toasts: `react-hot-toast` (default `<Toaster/>` in `App.tsx`) for user-initiated success/error.
