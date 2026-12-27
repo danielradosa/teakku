@@ -1,8 +1,8 @@
-# teanote 🌿
+# teakku 🌿
 
 **Mindful Tea Journal & Gongfu Brewing Timer**
 
-Teanote is a minimal, elegant web app for tea enthusiasts to log tea sessions, track infusions, and reflect on each brew. Teanote is free to use with all features, including AI summaries / recommendations and cloud syncing across all devices.
+Teakku is a minimal, elegant web app for tea enthusiasts to log tea sessions, track infusions, and reflect on each brew. Teakku is free to use with all features, including AI summaries / recommendations and cloud syncing across all devices.
 
 ---
 
@@ -24,7 +24,7 @@ Teanote is a minimal, elegant web app for tea enthusiasts to log tea sessions, t
 
 ## ⚡️ Project Structure
 ```
-/teanote
+/teakku
 ├─ /client                          # React frontend
 │  ├─ /public                       # Static assets (images, fav, index.html)
 │  ├─ /src

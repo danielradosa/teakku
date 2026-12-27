@@ -4,19 +4,19 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Button from '../components/Button.astro';
 
-const title = 'Tea Journal App & Gongfu Timer | Teanote';
-const description = 'Teanote — your mindful tea journal app and gongfu timer. Track tasting notes, leaf appearance, and brewing sessions on any device. Free forever.';
+const title = 'Tea Journal App & Gongfu Timer | Teakku';
+const description = 'Teakku — your mindful tea journal app and gongfu timer. Track tasting notes, leaf appearance, and brewing sessions on any device. Free forever.';
 ---
 
 <Layout
   title={title}
   description={description}
-  canonical="https://teanote.xyz/"
-  ogTitle="Teanote | Mindful Tea Journal & Gongfu Brewing Timer"
+  canonical="https://teakku.com/"
+  ogTitle="Teakku | Mindful Tea Journal & Gongfu Brewing Timer"
   ogDescription="A mindful tea companion to capture your tea notes, brewing sessions, and reflections. Start, it's free forever."
-  ogImage="https://teanote.xyz/img/og-home-2026.jpg"
-  twitterTitle="Teanote | Mindful Tea Journal & Gongfu Brewing Timer"
-  twitterDescription="Track your tea sessions, perfect your brews, and reflect on every cup with Teanote."
+  ogImage="https://teakku.com/img/og-home-2026.jpg"
+  twitterTitle="Teakku | Mindful Tea Journal & Gongfu Brewing Timer"
+  twitterDescription="Track your tea sessions, perfect your brews, and reflect on every cup with Teakku."
 >
   <Fragment slot="head">
     <script type="application/ld+json">
@@ -27,16 +27,16 @@ const description = 'Teanote — your mindful tea journal app and gongfu timer. 
           {
             "@type": "Question",
             "name": "Do I need to install an app?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No. Teanote works in your browser on mobile and desktop." }
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Teakku works in your browser on mobile and desktop." }
           },
           {
             "@type": "Question",
-            "name": "Is Teanote really free?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Teanote is free forever, with every feature included. There is no trial period and no payment details are needed." }
+            "name": "Is Teakku really free?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Teakku is free forever, with every feature included. There is no trial period and no payment details are needed." }
           },
           {
             "@type": "Question",
-            "name": "Does Teanote support gongfu sessions?",
+            "name": "Does Teakku support gongfu sessions?",
             "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is built for infusion-based brewing, presets, and quick brew logging." }
           },
           {
@@ -60,13 +60,13 @@ const description = 'Teanote — your mindful tea journal app and gongfu timer. 
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "Teanote",
+        "name": "Teakku",
         "operatingSystem": "Web, Android, iOS",
         "applicationCategory": "ProductivityApplication",
         "description": "A mindful tea journal and brewing timer for tea enthusiasts.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "url": "https://teanote.xyz",
-        "image": "https://teanote.xyz/img/og-home-2026.jpg",
+        "url": "https://teakku.com",
+        "image": "https://teakku.com/img/og-home-2026.jpg",
         "author": { "@type": "Person", "name": "Daniel Radosa" }
       }
     </script>
@@ -77,22 +77,22 @@ const description = 'Teanote — your mindful tea journal app and gongfu timer. 
   <main class="mx-auto max-w-6xl px-4">
     <section class="flex flex-col items-center justify-center py-20 md:py-28">
       <h1 class="text-center text-3xl font-extrabold tracking-tight md:text-5xl">
-        Teanote &mdash; The Best Tea Journal App &amp; Gongfu Brewing Timer
+        Teakku &mdash; The Best Tea Journal App &amp; Gongfu Brewing Timer
       </h1>
       <p class="mt-5 max-w-2xl text-center text-lg text-zinc-700 md:text-xl">
         Track every brew, capture tasting notes, and perfect your tea ritual. Works on all devices &mdash; no download needed.
       </p>
 
       <div class="mt-8">
-        <Button href="https://app.teanote.xyz" variant="primary" class="track-click" data-track="cta_hero_start_trial">Start, it's free forever</Button>
+        <Button href="https://app.teakku.com" variant="primary" class="track-click" data-track="cta_hero_start_trial">Start, it's free forever</Button>
       </div>
       <p class="mt-3 text-sm font-semibold text-zinc-600">No app install required. No card needed.</p>
 
       <div class="mt-10 w-full max-w-4xl overflow-hidden rounded-2xl border border-zinc-200 shadow-lg">
         <video class="h-auto w-full" autoplay muted loop playsinline preload="metadata" poster="/demo/01-teas.jpg">
-          <source src="/demo/teanote-flow.mp4" type="video/mp4" />
-          <source src="/demo/teanote-flow.webm" type="video/webm" />
-          <img src="/demo/teanote-flow.gif" alt="Teanote app demo flow" class="h-auto w-full" loading="lazy" />
+          <source src="/demo/teakku-flow.mp4" type="video/mp4" />
+          <source src="/demo/teakku-flow.webm" type="video/webm" />
+          <img src="/demo/teakku-flow.gif" alt="Teakku app demo flow" class="h-auto w-full" loading="lazy" />
         </video>
       </div>
     </section>
@@ -116,7 +116,7 @@ const description = 'Teanote — your mindful tea journal app and gongfu timer. 
         <div class="tilt-card rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
           <div class="text-sm font-extrabold text-[#898565]">Works anywhere</div>
           <div class="mt-2 text-2xl font-extrabold">Web app</div>
-          <p class="mt-3 text-zinc-700">Use Teanote on phone or desktop &mdash; no app store download needed.</p>
+          <p class="mt-3 text-zinc-700">Use Teakku on phone or desktop &mdash; no app store download needed.</p>
         </div>
 
         <div class="tilt-card rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
@@ -133,13 +133,13 @@ const description = 'Teanote — your mindful tea journal app and gongfu timer. 
       </div>
 
       <div class="mt-10 flex flex-col items-center justify-center gap-4 md:flex-row">
-        <Button href="https://app.teanote.xyz" variant="primary" class="track-click" data-track="cta_mid_start_trial">Start, it's free forever</Button>
+        <Button href="https://app.teakku.com" variant="primary" class="track-click" data-track="cta_mid_start_trial">Start, it's free forever</Button>
         <a class="text-sm font-extrabold text-[#898565] hover:underline" href="/blog">Read the changelog →</a>
       </div>
     </section>
 
     <section id="features" class="py-16 md:py-20">
-      <h2 class="text-center text-3xl font-extrabold md:text-4xl">Teanote's main features</h2>
+      <h2 class="text-center text-3xl font-extrabold md:text-4xl">Teakku's main features</h2>
 
       <div class="mt-10 grid gap-6 md:grid-cols-3">
         <div class="tilt-card rounded-2xl bg-gradient-to-br from-[#bdb695] to-[#898565] p-5 text-white shadow-lg">
@@ -183,7 +183,7 @@ const description = 'Teanote — your mindful tea journal app and gongfu timer. 
       </div>
 
       <div class="mt-10 flex flex-col items-center justify-center gap-4 md:flex-row">
-        <Button href="https://app.teanote.xyz" variant="primary" class="track-click" data-track="cta_features_start_trial">Start, it's free forever</Button>
+        <Button href="https://app.teakku.com" variant="primary" class="track-click" data-track="cta_features_start_trial">Start, it's free forever</Button>
         <Button href="/pricing" variant="outline" class="track-click" data-track="cta_view_pricing">See what's included</Button>
       </div>
     </section>
@@ -214,14 +214,14 @@ const description = 'Teanote — your mindful tea journal app and gongfu timer. 
         <div class="mt-8 space-y-3">
           <details class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm" open>
             <summary class="cursor-pointer font-extrabold">Do I need to install an app?</summary>
-            <p class="mt-2 text-zinc-700">No. Teanote works in your browser on mobile and desktop.</p>
+            <p class="mt-2 text-zinc-700">No. Teakku works in your browser on mobile and desktop.</p>
           </details>
           <details class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
-            <summary class="cursor-pointer font-extrabold">Is Teanote really free?</summary>
-            <p class="mt-2 text-zinc-700">Yes. Teanote is free forever, with every feature included. There is no trial period and no payment details are needed.</p>
+            <summary class="cursor-pointer font-extrabold">Is Teakku really free?</summary>
+            <p class="mt-2 text-zinc-700">Yes. Teakku is free forever, with every feature included. There is no trial period and no payment details are needed.</p>
           </details>
           <details class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
-            <summary class="cursor-pointer font-extrabold">Does Teanote support gongfu sessions?</summary>
+            <summary class="cursor-pointer font-extrabold">Does Teakku support gongfu sessions?</summary>
             <p class="mt-2 text-zinc-700">Yes. It is built for infusion-based brewing, presets, and quick brew logging.</p>
           </details>
           <details class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
@@ -238,12 +238,12 @@ const description = 'Teanote — your mindful tea journal app and gongfu timer. 
         <div class="tilt-card rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
           <h2 class="text-2xl font-extrabold">Built by a tea nerd (hi)</h2>
           <p class="mt-3 text-zinc-700">
-            Teanote is built by <a class="font-extrabold hover:text-[#898565]" href="https://danielradosa.com">Daniel Radosa</a>.
+            Teakku is built by <a class="font-extrabold hover:text-[#898565]" href="https://danielradosa.com">Daniel Radosa</a>.
             I made it because I wanted a calm place to store tasting notes, gongfu sessions, and tea memories &mdash;
             synced across devices, without the noise.
           </p>
           <p class="mt-3 text-zinc-700">
-            If you have a feature request, just email <a class="font-extrabold hover:text-[#898565]" href="mailto:info@teanote.xyz">info@teanote.xyz</a>.
+            If you have a feature request, just email <a class="font-extrabold hover:text-[#898565]" href="mailto:info@teakku.com">info@teakku.com</a>.
           </p>
         </div>
 
@@ -277,7 +277,7 @@ const description = 'Teanote — your mindful tea journal app and gongfu timer. 
   </main>
 
   <div class="fixed bottom-3 left-0 right-0 z-40 px-3 md:hidden">
-    <a href="https://app.teanote.xyz" data-track="cta_mobile_sticky" class="block rounded-full bg-[#202121] px-5 py-3 text-center text-sm font-extrabold text-white shadow-lg">
+    <a href="https://app.teakku.com" data-track="cta_mobile_sticky" class="block rounded-full bg-[#202121] px-5 py-3 text-center text-sm font-extrabold text-white shadow-lg">
       Start, it's free forever
     </a>
   </div>

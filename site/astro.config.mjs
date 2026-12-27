@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://teanote.xyz',
+  site: 'https://teakku.com',
   integrations: [sitemap()],
   markdown: {
     smartypants: false

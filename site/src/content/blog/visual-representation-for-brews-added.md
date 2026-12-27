@@ -5,6 +5,6 @@ pubDate: 2025-12-14T16:50:00+01:00
 tags: ["update", "ui/ux"]
 ---
 
-A small UX change, but it matters: Teanote's gongfu timer now includes a **visual infusion animation** so you can see progress at a glance during a session.
+A small UX change, but it matters: Teakku's gongfu timer now includes a **visual infusion animation** so you can see progress at a glance during a session.
 
 The goal is to make multi‑infusion brewing feel calmer and more ritual‑friendly &mdash; without staring at numbers.

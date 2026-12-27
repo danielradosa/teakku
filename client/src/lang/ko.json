@@ -1,5 +1,5 @@
 {
-  "app_name": "티노트",
+  "app_name": "Teakku",
   "nav_link_start_brew": "우려내기 시작",
   "nav_link_journal": "저널",
   "nav_logout_btn": "로그아웃",
@@ -217,7 +217,7 @@
   "login_no_account": "아직 계정이 없나요? <a>만들기</a>.",
   "login_error_fallback": "이메일 또는 비밀번호가 올바르지 않습니다",
   "login_success": "다시 오신 것을 환영합니다! 이동 중...",
-  "signup_title": "티노트 가입하기",
+  "signup_title": "Teakku 가입하기",
   "signup_first_name_label": "이름",
   "signup_first_name_p": "예: 민준",
   "signup_last_name_label": "성",
@@ -254,5 +254,9 @@
     "journal_unknown_tea": "알 수 없는 차",
     "preset_name_fallback": "프리셋",
     "tea_form_image_preview_alt": "차 미리보기",
-    "tea_form_image_upload_failed": "이미지를 업로드하지 못했습니다"
+    "tea_form_image_upload_failed": "이미지를 업로드하지 못했습니다",
+    "settings_theme_default": "기본",
+    "settings_theme_cozy": "아늑함",
+    "settings_theme_night": "야간",
+    "settings_theme_sakura": "벚꽃"
 }

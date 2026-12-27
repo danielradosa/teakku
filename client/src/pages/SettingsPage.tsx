@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useSettingsStore } from '@/stores/useSettingsStore'
 import { t } from 'i18next'
-import { exportTeanoteDataAsJson } from '@/helpers/export'
+import { exportTeakkuDataAsJson } from '@/helpers/export'
 import type { Settings } from '@/types/Settings'
 
 function SettingsPage() {
@@ -42,10 +42,10 @@ function SettingsPage() {
                                     value={settings?.theme || 'Teanote Default'}
                                     onChange={e => setTheme(e.target.value as Settings['theme'])}
                                 >
-                                    <option>Teanote Default</option>
-                                    <option>Teanote Cozy</option>
-                                    <option>Teanote Night</option>
-                                    <option>Teanote Sakura</option>
+                                    <option value="Teanote Default">{t('settings_theme_default')}</option>
+                                    <option value="Teanote Cozy">{t('settings_theme_cozy')}</option>
+                                    <option value="Teanote Night">{t('settings_theme_night')}</option>
+                                    <option value="Teanote Sakura">{t('settings_theme_sakura')}</option>
                                 </select>
                                 <span className="arr-down"></span>
                             </div>
@@ -76,7 +76,7 @@ function SettingsPage() {
                         <label>
                             <span className="basic-label">{t('settings_export_label')}</span>
                             <button
-                                onClick={() => exportTeanoteDataAsJson()}
+                                onClick={() => exportTeakkuDataAsJson()}
                                 className="btn btn-dark"
                                 style={{ width: '100%' }}
                             >

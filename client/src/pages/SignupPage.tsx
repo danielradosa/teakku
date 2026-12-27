@@ -117,7 +117,7 @@ export default function SignupPage() {
             required
             onChange={(e) => setAgreeTerms(e.target.checked)}
           />
-          <span><Trans i18nKey="signup_agree_terms" components={{ a: <Link to="https://docs.teanote.xyz/terms" target="_blank" /> }} /></span>
+          <span><Trans i18nKey="signup_agree_terms" components={{ a: <Link to="https://docs.teakku.com/terms" target="_blank" /> }} /></span>
         </label>
 
         <label className="checkbox-label">
@@ -127,7 +127,7 @@ export default function SignupPage() {
             required
             onChange={(e) => setAgreePrivacy(e.target.checked)}
           />
-          <span><Trans i18nKey="signup_agree_privacy" components={{ a: <Link to="https://docs.teanote.xyz/privacy" target="_blank" /> }} /></span>
+          <span><Trans i18nKey="signup_agree_privacy" components={{ a: <Link to="https://docs.teakku.com/privacy" target="_blank" /> }} /></span>
         </label>
 
         <button

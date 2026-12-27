@@ -1,5 +1,5 @@
 {
-    "app_name": "Tínout",
+    "app_name": "Teakku",
     "nav_link_start_brew": "Spustiť nové čajovanie",
     "nav_link_journal": "Denníky",
     "nav_logout_btn": "Odhlásiť sa",
@@ -217,7 +217,7 @@
     "login_no_account": "Zatiaľ nemáš účet? <a>Vytvor si ho</a>.",
     "login_error_fallback": "Nesprávny e-mail alebo heslo",
     "login_success": "Vitaj späť! Presmerúvam...",
-    "signup_title": "Zaregistruj sa do Tínout",
+    "signup_title": "Zaregistruj sa do Teakku",
     "signup_first_name_label": "Meno",
     "signup_first_name_p": "napr. Ján",
     "signup_last_name_label": "Priezvisko",
@@ -254,5 +254,9 @@
     "journal_unknown_tea": "Neznámy čaj",
     "preset_name_fallback": "šablóna",
     "tea_form_image_preview_alt": "Náhľad čaju",
-    "tea_form_image_upload_failed": "Obrázok sa nepodarilo nahrať"
+    "tea_form_image_upload_failed": "Obrázok sa nepodarilo nahrať",
+    "settings_theme_default": "Predvolená",
+    "settings_theme_cozy": "Útulná",
+    "settings_theme_night": "Nočná",
+    "settings_theme_sakura": "Sakura"
 }

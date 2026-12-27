@@ -2,15 +2,15 @@
 
 ***
 
-_Last updated: 14th November 2026 at 20:47 CET_
+_Last updated: 27th December 2026 at 11:40 CET_
 
 ***
 
 ## Privacy Policy
 
-**Teanote** (“we”, “our”, or “us”) is owned and operated by **Daniel Radosa**, with arrangements in Slovakia and Denmark. We are committed to respecting your privacy and complying with applicable data protection laws, including the GDPR (General Data Protection Regulation, EU Regulation 2016/679).
+**Teakku** (formerly Teanote; “we”, “our”, or “us”) is owned and operated by **Daniel Radosa**, with arrangements in Slovakia and Denmark. We are committed to respecting your privacy and complying with applicable data protection laws, including the GDPR (General Data Protection Regulation, EU Regulation 2016/679).
 
-This Privacy Policy explains what information we collect, how we collect it, how we use it, how you can exercise your rights, and your options to control your data. By accessing or using Teanote services at [teanote.xyz](https://teanote.xyz), [app.teanote.xyz](https://app.teanote.xyz), and our documentation at [docs.teanote.xyz](https://docs.teanote.xyz), you agree to the practices described here.
+This Privacy Policy explains what information we collect, how we collect it, how we use it, how you can exercise your rights, and your options to control your data. By accessing or using Teakku services at [teakku.com](https://teakku.com), [app.teakku.com](https://app.teakku.com), and our documentation at [docs.teakku.com](https://docs.teakku.com), you agree to the practices described here.
 
 We periodically review and update this policy to ensure GDPR compliance and better safeguard your data rights.
 
@@ -18,9 +18,9 @@ We periodically review and update this policy to ensure GDPR compliance and bett
 
 ## 1. Definitions
 
-- **"Platform"**: The Teanote app, website, APIs, and related services.
-- **"User"**: Anyone accessing or using Teanote.
-- **"Services"**: All digital products, web, and hosting services provided by Teanote.
+- **"Platform"**: The Teakku app, website, APIs, and related services.
+- **"User"**: Anyone accessing or using Teakku.
+- **"Services"**: All digital products, web, and hosting services provided by Teakku.
 
 ***
 
@@ -28,7 +28,7 @@ We periodically review and update this policy to ensure GDPR compliance and bett
 
 ### 2.1 Account & Authentication Data
 
-- Email address ([info@teanote.xyz](mailto:info@teanote.xyz))
+- Email address ([info@teakku.com](mailto:info@teakku.com))
 - Profile data (optional pseudonyms or names)
 - Login credentials (hashed passwords)
 
@@ -59,7 +59,7 @@ Our data processing is grounded on GDPR principles:
 - **Legitimate Interests**: Improving service quality, security, and security auditing.
 - **Your Consent**: For optional data collection like marketing and analytics.
 
-You can withdraw consent anytime by contacting us at [info@teanote.xyz](mailto:info@teanote.xyz).
+You can withdraw consent anytime by contacting us at [info@teakku.com](mailto:info@teakku.com).
 
 ***
 
@@ -75,7 +75,7 @@ In accordance with GDPR (art. 15–22), you have rights to:
 - Withdraw consent.
 - Lodge a complaint with a supervisory authority.
 
-You can exercise these rights by contacting us at [info@teanote.xyz](mailto:info@teanote.xyz). We will respond to your requests within 10 working days.
+You can exercise these rights by contacting us at [info@teakku.com](mailto:info@teakku.com). We will respond to your requests within 10 working days.
 
 ***
 
@@ -84,7 +84,6 @@ You can exercise these rights by contacting us at [info@teanote.xyz](mailto:info
 - Data is shared only with trusted third parties necessary for service delivery:
   - Railway (hosting services)
   - Stripe or LemonSqueezy (processed past payments and retain those records under their own policies; no new payment data is collected)
-  - hostcreators.sk (website hosting)
 - We do not sell your data.
 - We implement appropriate technical and organizational measures to protect your data. However, no method of transmission over the internet or electronic storage is 100% secure.
 
@@ -94,7 +93,7 @@ You can exercise these rights by contacting us at [info@teanote.xyz](mailto:info
 
 - We store your data only as long as necessary to fulfill the purposes outlined.
 - Data related to your account will be retained until you request deletion.
-- You may request data deletion at any time via [info@teanote.xyz](mailto:info@teanote.xyz).
+- You may request data deletion at any time via [info@teakku.com](mailto:info@teakku.com).
 
 ***
 
@@ -106,7 +105,7 @@ Your data may be stored and processed in Slovakia, Denmark, or other countries w
 
 ## 8. Cookies & Tracking Technologies
 
-We use cookies, pixels, and similar tools to enhance your experience. You can manage your preferences through your browser settings. For detailed cookie management and related controls, see our [Cookies Policy](https://docs.teanote.xyz/cookies).
+We use cookies, pixels, and similar tools to enhance your experience. You can manage your preferences through your browser settings. For detailed cookie management and related controls, see our [Cookies Policy](https://docs.teakku.com/cookies).
 
 ***
 
@@ -127,14 +126,14 @@ In the event of a data breach that impacts your personal data, we will notify yo
 For privacy inquiries, data access requests, or complaints, please contact:
 
 **Daniel Radosa**  
-Email: [info@teanote.xyz](mailto:info@teanote.xyz)  
+Email: [info@teakku.com](mailto:info@teakku.com)  
 Address: Norgesgade 40 1.sal, Esbjerg 6700, Denmark
 
 ***
 
 ## 12. Regular Updates
 
-This Privacy Policy will be reviewed annually. We will notify you of material changes by updating the policy on [docs.teanote.xyz/privacy](https://docs.teanote.xyz/privacy).
+This Privacy Policy will be reviewed annually. We will notify you of material changes by updating the policy on [docs.teakku.com/privacy](https://docs.teakku.com/privacy).
 
 ***
 

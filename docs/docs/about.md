@@ -2,17 +2,17 @@
 
 ***
 
-_Last updated: 14th November 2026 at 20:47 CET_
+_Last updated: 27th December 2026 at 11:40 CET_
 
 ***
 
-## About Teanote
+## About Teakku
 
-**Teanote** is a web application for tea enthusiasts.  
+**Teakku** is a web application for tea enthusiasts. Until December 2026 it was called Teanote.  
 
 ***
 
-### Teanote features
+### Teakku features
 
 The main features are:
 
@@ -31,9 +31,9 @@ The main features are:
 
 ### Frequently asked questions
 
-#### Is Teanote free?
+#### Is Teakku free?
 
-Yes. Teanote is free to use, with all features included. No payment details are needed.
+Yes. Teakku is free to use, with all features included. No payment details are needed.
 
 ***
 

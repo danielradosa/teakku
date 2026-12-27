@@ -1,5 +1,5 @@
 {
-    "app_name": "Teanote",
+    "app_name": "Teakku",
     "nav_link_start_brew": "Start brew",
     "nav_link_journal": "Journal",
     "nav_logout_btn": "Log out",
@@ -217,7 +217,7 @@
     "login_no_account": "No account yet? <a>Create one</a>.",
     "login_error_fallback": "Invalid e-mail or password",
     "login_success": "Welcome back! Redirecting...",
-    "signup_title": "Sign up for Teanote",
+    "signup_title": "Sign up for Teakku",
     "signup_first_name_label": "First Name",
     "signup_first_name_p": "e.g. John",
     "signup_last_name_label": "Last Name",
@@ -254,5 +254,9 @@
     "journal_unknown_tea": "Unknown Tea",
     "preset_name_fallback": "preset",
     "tea_form_image_preview_alt": "Tea Preview",
-    "tea_form_image_upload_failed": "Image upload failed"
+    "tea_form_image_upload_failed": "Image upload failed",
+    "settings_theme_default": "Default",
+    "settings_theme_cozy": "Cozy",
+    "settings_theme_night": "Night",
+    "settings_theme_sakura": "Sakura"
 }

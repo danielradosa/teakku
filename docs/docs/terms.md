@@ -2,16 +2,16 @@
 
 ***
 
-_Last updated: 14th November 2026 at 20:47 CET_
+_Last updated: 27th December 2026 at 11:40 CET_
 
 ***
 
 ## Terms of service
 
-These Terms of Service (“Terms”) govern your access to and use of the services provided by Teanote, 
-including our websites, APIs, email notifications, and applications (collectively, the “Services” or “Teanote”), 
+These Terms of Service (“Terms”) govern your access to and use of the services provided by Teakku (formerly Teanote), 
+including our websites, APIs, email notifications, and applications (collectively, the “Services” or “Teakku”), 
 as well as any information, text, graphics, photos, or other materials uploaded, downloaded, or appearing on 
-the Services (collectively, “Content”). Teanote is owned and operated by Daniel Radosa, based 
+the Services (collectively, “Content”). Teakku is owned and operated by Daniel Radosa, based 
 in Slovakia and Denmark (referred to as “I”, “Me”, “Our”, or “We”). As a customer of this service, 
 you are referred to as a “User” or “You” under this agreement. Your access to and use of the Services 
 are conditioned on your acceptance of and compliance with these Terms. By accessing or using the Services, 
@@ -19,19 +19,19 @@ you agree to be bound by these Terms. We reserve the right to update or modify t
 time without prior notice. Any new features or tools added to the Services shall also be subject 
 to these Terms. Continued use of the Services following changes constitutes your acceptance 
 of such modifications. You can always review the most current version of 
-the Terms of Service here: https://docs.teanote.xyz/terms
+the Terms of Service here: https://docs.teakku.com/terms
 
 ***
 
 ## Account registration and passwords
 
-Certain Services may require you to create an account with Teanote. You agree that all information 
+Certain Services may require you to create an account with Teakku. You agree that all information 
 you provide during registration is accurate, current, and complete. We reserve the right to disable 
 or terminate any user account at our sole discretion, with or without cause, including for breach of these Terms.
 You are responsible for safeguarding your password and any activities conducted under your account. 
-We recommend choosing strong passwords and logging out after each session. Teanote is not liable 
+We recommend choosing strong passwords and logging out after each session. Teakku is not liable 
 for any loss or damage resulting from your failure to maintain security. Please notify us immediately 
-at info@teanote.xyz of any unauthorized use or security breach affecting your account.
+at info@teakku.com of any unauthorized use or security breach affecting your account.
 Note that your password is crucial for decrypting your note data stored at rest. We cannot restore your 
 data without your password. Each login is intended for a single user only. Shared credentials 
 are not permitted; you may create separate accounts for multiple users. Using the Service for unlawful 
@@ -41,9 +41,9 @@ purposes or violating any applicable laws, including copyright laws, is prohibit
 
 ## Privacy
 
-All information you provide is governed by our Privacy Policy, available at https://docs.teanote.xyz/privacy. 
+All information you provide is governed by our Privacy Policy, available at https://docs.teakku.com/privacy. 
 By using the Services, you consent to the collection and use of your information as described therein, 
-including transfer to and storage in Slovakia, Denmark, or other countries where Teanote operates.
+including transfer to and storage in Slovakia, Denmark, or other countries where Teakku operates.
 We may send you essential communications related to the Services, including administrative messages, 
 which are considered part of your account and cannot be opted out of.
 
@@ -57,7 +57,7 @@ The Service is provided free of charge. No payment is required to use it.
 
 ## API terms
 
-Access to your Service data via Teanote's API is subject to these Terms and specific API conditions:
+Access to your Service data via Teakku's API is subject to these Terms and specific API conditions:
 - We disclaim liability for damages arising from API use or third-party applications accessing the Service via the API.
 - Excessive or abusive API requests may lead to temporary or permanent suspension of your API access after reasonable notice.
 
@@ -65,7 +65,7 @@ Access to your Service data via Teanote's API is subject to these Terms and spec
 
 ## Cancellation and termination
 
-You are solely responsible for canceling your account via https://app.teanote.xyz/account. 
+You are solely responsible for canceling your account via https://app.teakku.com/account. 
 Email or phone requests do not qualify as cancellation.
 Upon cancellation, all your content becomes immediately inaccessible and permanently deleted with no recovery options.
 We reserve the right to suspend or terminate any account at our discretion for any reason, 
@@ -92,7 +92,7 @@ The visual design and code of the Service are copyright © Daniel Radosa. Unauth
 ## General conditions
 
 The Service is provided “as is” without warranty. Use is at your own risk.
-Technical support is available only via email at info@teanote.xyz.
+Technical support is available only via email at info@teakku.com.
 Third-party vendors and hosting partners provide infrastructure to deliver the Service.
 You agree not to misuse or exploit the Service or infringe on our intellectual property.
 We reserve rights to remove unlawful content and terminate abusive users.
@@ -101,7 +101,7 @@ We do not guarantee uninterrupted or error-free service or specific results.
 We disclaim liability for any damages arising from use or inability to use the Service.
 Failure to enforce any provision does not waive future enforcement rights.
 These Terms are the entire agreement governing your use and supersede all prior agreements.
-Questions about these Terms should be emailed to info@teanote.xyz.
+Questions about these Terms should be emailed to info@teakku.com.
 
 ***
 

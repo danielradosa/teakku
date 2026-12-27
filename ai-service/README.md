@@ -1,6 +1,6 @@
 # ai-service
 
-Tiny Node/Express service that proxies Teanote's AI calls to the Anthropic
+Tiny Node/Express service that proxies Teakku's AI calls to the Anthropic
 API (Claude Opus 5.5, `claude-opus-5-5`, through the official
 `@anthropic-ai/sdk`). Deployed on Railway. Verifies the caller's Supabase JWT
 before calling the model, then validates the JSON shape coming back.
@@ -51,7 +51,7 @@ restart resets them and each replica would keep its own.
 | `SUPABASE_URL` | yes | same as client |
 | `SUPABASE_ANON_KEY` | yes | same as client |
 | `PORT` | no | Railway sets this |
-| `CORS_ORIGIN` | no | defaults to `*`; set to `https://app.teanote.xyz` in prod |
+| `CORS_ORIGIN` | no | defaults to `*`; set to `https://app.teakku.com` in prod |
 
 ## Local dev
 

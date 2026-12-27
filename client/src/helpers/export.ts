@@ -15,7 +15,7 @@ function downloadBlob(filename: string, blob: Blob) {
   URL.revokeObjectURL(url)
 }
 
-export function exportTeanoteDataAsJson() {
+export function exportTeakkuDataAsJson() {
   const { user } = useAuthStore.getState()
 
   const teasState = useTeasStore.getState()
@@ -24,7 +24,7 @@ export function exportTeanoteDataAsJson() {
   const settingsState = useSettingsStore.getState()
 
   const payload = {
-    schema: 'teanote.export.v1',
+    schema: 'teakku.export.v1',
     exportedAt: new Date().toISOString(),
     user: user ? { id: user.id, email: user.email } : null,
     data: {
@@ -37,7 +37,7 @@ export function exportTeanoteDataAsJson() {
   }
 
   const safeDate = payload.exportedAt.slice(0, 10)
-  const filename = `teanote-export-${safeDate}.json`
+  const filename = `teakku-export-${safeDate}.json`
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
   downloadBlob(filename, blob)
 }

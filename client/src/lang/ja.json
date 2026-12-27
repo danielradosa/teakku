@@ -1,5 +1,5 @@
 {
-  "app_name": "ティーノート",
+  "app_name": "Teakku",
   "nav_link_start_brew": "抽出を開始",
   "nav_link_journal": "ジャーナル",
   "nav_logout_btn": "ログアウト",
@@ -217,7 +217,7 @@
   "login_no_account": "まだアカウントをお持ちでないですか？<a>作成する</a>。",
   "login_error_fallback": "メールアドレスまたはパスワードが正しくありません",
   "login_success": "おかえりなさい！リダイレクトしています...",
-  "signup_title": "ティーノートに登録",
+  "signup_title": "Teakkuに登録",
   "signup_first_name_label": "名",
   "signup_first_name_p": "例: 太郎",
   "signup_last_name_label": "姓",
@@ -254,5 +254,9 @@
     "journal_unknown_tea": "不明なお茶",
     "preset_name_fallback": "プリセット",
     "tea_form_image_preview_alt": "お茶のプレビュー",
-    "tea_form_image_upload_failed": "画像をアップロードできませんでした"
+    "tea_form_image_upload_failed": "画像をアップロードできませんでした",
+    "settings_theme_default": "デフォルト",
+    "settings_theme_cozy": "くつろぎ",
+    "settings_theme_night": "ナイト",
+    "settings_theme_sakura": "サクラ"
 }

@@ -10,28 +10,28 @@ const posts = (await getCollection('blog')).sort((a, b) => {
   return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
 });
 
-const title = 'Teanote Blog | Tea Journal & Gongfu Timer Guides';
+const title = 'Teakku Blog | Tea Journal & Gongfu Timer Guides';
 const description = 'Practical guides on tea tasting notes, gongfu timing, and keeping a mindful tea journal.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
-  name: 'Teanote Blog',
-  url: 'https://teanote.xyz/blog',
-  description: 'Guides and updates for Teanote — a mindful tea journal and gongfu timer.',
+  name: 'Teakku Blog',
+  url: 'https://teakku.com/blog',
+  description: 'Guides and updates for Teakku — a mindful tea journal and gongfu timer.',
   blogPost: posts.map((p) => ({
     '@type': 'BlogPosting',
     headline: p.data.title,
     datePublished: p.data.pubDate.toISOString(),
-    url: `https://teanote.xyz/blog/${p.slug}`,
+    url: `https://teakku.com/blog/${p.slug}`,
     author: { '@type': 'Person', name: 'Daniel Radosa' },
   })),
 };
 ---
 
-<Layout title={title} description={description} canonical="https://teanote.xyz/blog">
+<Layout title={title} description={description} canonical="https://teakku.com/blog">
   <Fragment slot="head">
-    <link rel="alternate" type="application/rss+xml" title="Teanote Blog RSS" href="https://teanote.xyz/blog/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Teakku Blog RSS" href="https://teakku.com/blog/rss.xml" />
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CPMZ66BNG7"></script>
     <script is:inline>

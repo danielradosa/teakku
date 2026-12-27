@@ -10,6 +10,7 @@ import { useSyncStore } from '@/stores/useSyncStore'
 import { useTeasStore } from '@/stores/useTeasStore'
 import { useJournalsStore } from '@/stores/useJournalsStore'
 import { useBrewsStore } from '@/stores/useBrewsStore'
+import { marker, switchToEnglish, switchToMarkerLanguage } from '@/__tests__/support/markerLanguage'
 
 vi.mock('@/utils/supa', async () => ({
     default: (await import('@/__tests__/support/fakeSupabase')).fakeSupabase.client,
@@ -85,5 +86,24 @@ describe('SettingsPage', () => {
         expect(settingsReads()).toBe(1)
         expect(useSettingsStore.getState().settings?.theme).toBe('Teanote Night')
         page.unmount()
+    })
+
+    it('lists the themes by their names in the user\'s language and keeps the stored values the database accepts', async () => {
+        await switchToMarkerLanguage()
+        try {
+            const page = render(<SettingsPage />)
+            await settle()
+            const options = [...page.container.querySelectorAll('select')[0].options].map(o => [o.value, o.text])
+
+            expect(options).toEqual([
+                ['Teanote Default', marker('settings_theme_default')],
+                ['Teanote Cozy', marker('settings_theme_cozy')],
+                ['Teanote Night', marker('settings_theme_night')],
+                ['Teanote Sakura', marker('settings_theme_sakura')],
+            ])
+            page.unmount()
+        } finally {
+            await switchToEnglish()
+        }
     })
 })

@@ -1,5 +1,5 @@
 {
-    "app_name": "茶记",
+    "app_name": "Teakku",
     "nav_link_start_brew": "开始冲泡",
     "nav_link_journal": "日记",
     "nav_logout_btn": "退出登录",
@@ -217,7 +217,7 @@
   "login_no_account": "还没有账号？<a>创建一个</a>。",
   "login_error_fallback": "邮箱或密码错误",
   "login_success": "欢迎回来！正在跳转...",
-  "signup_title": "注册茶记",
+  "signup_title": "注册 Teakku",
   "signup_first_name_label": "名",
   "signup_first_name_p": "例如：明",
   "signup_last_name_label": "姓",
@@ -254,5 +254,9 @@
     "journal_unknown_tea": "未知茶叶",
     "preset_name_fallback": "预设",
     "tea_form_image_preview_alt": "茶叶预览",
-    "tea_form_image_upload_failed": "图片上传失败"
+    "tea_form_image_upload_failed": "图片上传失败",
+    "settings_theme_default": "默认",
+    "settings_theme_cozy": "温馨",
+    "settings_theme_night": "夜间",
+    "settings_theme_sakura": "樱花"
 }

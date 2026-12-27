@@ -15,9 +15,9 @@ const { Content } = await post.render();
 
 const title = post.data.title;
 const description = post.data.description;
-const canonical = `https://teanote.xyz/blog/${post.slug}`;
+const canonical = `https://teakku.com/blog/${post.slug}`;
 // No heroImage: Layout falls back to its default social image.
-const ogImage = post.data.heroImage ? `https://teanote.xyz${post.data.heroImage}` : undefined;
+const ogImage = post.data.heroImage ? `https://teakku.com${post.data.heroImage}` : undefined;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -108,10 +108,10 @@ const jsonLd = {
       </div>
 
       <div class="mt-12 rounded-2xl border border-[#898565]/40 bg-gradient-to-br from-[#bdb695]/15 to-white p-7">
-        <h2 class="text-2xl font-extrabold">Try Teanote</h2>
-        <p class="mt-2 text-zinc-700">Teanote is a mindful tea journal + gongfu timer with cross-device sync. No download needed.</p>
+        <h2 class="text-2xl font-extrabold">Try Teakku</h2>
+        <p class="mt-2 text-zinc-700">Teakku is a mindful tea journal + gongfu timer with cross-device sync. No download needed.</p>
         <div class="mt-5">
-          <Button href="https://app.teanote.xyz" variant="primary">Start, it's free forever</Button>
+          <Button href="https://app.teakku.com" variant="primary">Start, it's free forever</Button>
         </div>
       </div>
     </article>

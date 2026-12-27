@@ -1,6 +1,6 @@
 # DESIGN.md
 
-Design reference for Teanote. Two surfaces, two design systems, one brand.
+Design reference for Teakku. Two surfaces, two design systems, one brand.
 
 - **App** (`client/`) — hand-rolled CSS with custom-property themes, runtime theme swap, mobile-first dock nav.
 - **Marketing site** (`site/`) — Tailwind 4 + custom CSS, layered gradient backgrounds, 3D tilt cards, scroll-aware header.
@@ -266,9 +266,9 @@ Demo screenshots/videos can have `[data-lightbox-src]` — clicking opens a full
 ## Cross-surface consistency
 
 - Brand colors (`#bdb695`, `#898565`) are repeated in both surfaces — don't divert.
-- Logo: always `🍵 Teanote` (emoji + word, no separator).
-- App URLs: `app.teanote.xyz` for the SPA, `teanote.xyz` for marketing, `docs.teanote.xyz` for MkDocs.
-- The site's CTAs always link to `https://app.teanote.xyz` or `/signup` — keep those URLs intact.
+- Logo: always `🍵 Teakku` (emoji + word, no separator).
+- App URLs: `app.teakku.com` for the SPA, `teakku.com` for marketing, `docs.teakku.com` for MkDocs.
+- The site's CTAs always link to `https://app.teakku.com` or `/signup` — keep those URLs intact.
 
 ---
 

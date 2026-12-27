@@ -13,7 +13,7 @@ function meta(selector: string): string | null {
 
 describe('index.html: the link-preview image', () => {
     it('points og:image and twitter:image at the picture the marketing site serves', () => {
-        expect(meta('meta[property="og:image"]')).toBe('https://teanote.xyz/img/og-home-2026.jpg')
-        expect(meta('meta[name="twitter:image"]')).toBe('https://teanote.xyz/img/og-home-2026.jpg')
+        expect(meta('meta[property="og:image"]')).toBe('https://teakku.com/img/og-home-2026.jpg')
+        expect(meta('meta[name="twitter:image"]')).toBe('https://teakku.com/img/og-home-2026.jpg')
     })
 })

@@ -12,15 +12,15 @@ const formAction = import.meta.env.PUBLIC_FORMSPREE_ENDPOINT ?? 'https://formspr
     </p>
 
     <div class="mt-6 flex flex-col items-center justify-center gap-3 text-sm font-semibold text-zinc-700 md:flex-row md:gap-8">
-      <a class="hover:text-[#898565]" href="https://docs.teanote.xyz/terms">Terms of Use</a>
-      <a class="hover:text-[#898565]" href="https://docs.teanote.xyz/privacy">Privacy Policy</a>
-      <a class="hover:text-[#898565]" href="https://docs.teanote.xyz/cookies">Cookies</a>
+      <a class="hover:text-[#898565]" href="https://docs.teakku.com/terms">Terms of Use</a>
+      <a class="hover:text-[#898565]" href="https://docs.teakku.com/privacy">Privacy Policy</a>
+      <a class="hover:text-[#898565]" href="https://docs.teakku.com/cookies">Cookies</a>
       <a class="hover:text-[#898565]" href="/blog/rss.xml">RSS / Newsletter</a>
       <button class="cursor-pointer hover:text-[#898565]" data-contact-open data-track="contact_open_footer" type="button">Contact form</button>
-      <a class="hover:text-[#898565]" href="mailto:info@teanote.xyz">info@teanote.xyz</a>
+      <a class="hover:text-[#898565]" href="mailto:info@teakku.com">info@teakku.com</a>
     </div>
 
-    <div class="mt-6 text-sm text-zinc-500">© Teanote 2026</div>
+    <div class="mt-6 text-sm text-zinc-500">© Teakku 2026</div>
   </div>
 </footer>
 
@@ -36,7 +36,7 @@ const formAction = import.meta.env.PUBLIC_FORMSPREE_ENDPOINT ?? 'https://formspr
     </div>
 
     <form class="mt-5 space-y-3" action={formAction} method="POST" data-track-submit="contact_submit_formspree">
-      <input type="hidden" name="_subject" value="New message from teanote.xyz" />
+      <input type="hidden" name="_subject" value="New message from teakku.com" />
       <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" />
 
       <label class="block text-left text-sm font-semibold text-zinc-700">

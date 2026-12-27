@@ -100,8 +100,8 @@ describe('SignupPage text', () => {
         const { container } = renderPage()
 
         expect(untranslatedText(container)).toEqual([])
-        expect(screen.getByRole('link', { name: marker('signup_agree_terms') })).toHaveAttribute('href', 'https://docs.teanote.xyz/terms')
-        expect(screen.getByRole('link', { name: marker('signup_agree_privacy') })).toHaveAttribute('href', 'https://docs.teanote.xyz/privacy')
+        expect(screen.getByRole('link', { name: marker('signup_agree_terms') })).toHaveAttribute('href', 'https://docs.teakku.com/terms')
+        expect(screen.getByRole('link', { name: marker('signup_agree_privacy') })).toHaveAttribute('href', 'https://docs.teakku.com/privacy')
         expect(screen.getByRole('link', { name: marker('signup_have_account') })).toHaveAttribute('href', '/login')
 
         await submit(container)
@@ -137,7 +137,7 @@ describe('SignupPage text', () => {
         const { container } = renderPage()
         const f = inputs(container)
 
-        expect(screen.getByRole('heading').textContent).toBe('Sign up for Teanote')
+        expect(screen.getByRole('heading').textContent).toBe('Sign up for Teakku')
         expect([...container.querySelectorAll('.basic-label')].map(el => el.textContent)).toEqual([
             '* First Name:', '* Last Name:', '* E-mail:', '* Password:', '* Confirm Password:',
         ])
@@ -147,9 +147,9 @@ describe('SignupPage text', () => {
         expect([...container.querySelectorAll('.checkbox-label')].map(el => el.textContent)).toEqual([
             'I agree to the Terms of Use', 'I agree to the Privacy Policy',
         ])
-        expect(screen.getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', 'https://docs.teanote.xyz/terms')
+        expect(screen.getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', 'https://docs.teakku.com/terms')
         expect(screen.getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('target', '_blank')
-        expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', 'https://docs.teanote.xyz/privacy')
+        expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', 'https://docs.teakku.com/privacy')
         expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('target', '_blank')
         expect(screen.getByRole('button').textContent).toBe('Create your account →')
         expect(container.querySelector('.existing-account')!.textContent).toBe('Already have an account? Log in.')

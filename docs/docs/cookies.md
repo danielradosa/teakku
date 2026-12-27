@@ -2,11 +2,11 @@
 
 ***
 
-_Last updated: 14th November 2026 at 20:47 CET_
+_Last updated: 27th December 2026 at 11:40 CET_
 
 ***
 
-**Teanote** (“we”, “our”, or “us”) is committed to respecting your privacy and ensuring transparency in how we use cookies and similar tracking technologies on our services, including [teanote.xyz](https://teanote.xyz), [app.teanote.xyz](https://app.teanote.xyz), and [docs.teanote.xyz](https://docs.teanote.xyz).
+**Teakku** (formerly Teanote; “we”, “our”, or “us”) is committed to respecting your privacy and ensuring transparency in how we use cookies and similar tracking technologies on our services, including [teakku.com](https://teakku.com), [app.teakku.com](https://app.teakku.com), and [docs.teakku.com](https://docs.teakku.com).
 
 This Cookie Policy explains what cookies are, the types of cookies we use, how we use them, and your rights and choices regarding cookies.
 
@@ -20,7 +20,7 @@ Cookies are small text files placed on your device by websites or apps you visit
 
 ## 2. Types of Cookies We Use
 
-We use the following categories of cookies on Teanote services:
+We use the following categories of cookies on Teakku services:
 
 ### a. Strictly Necessary Cookies
 
@@ -46,7 +46,7 @@ We only use third-party cookies from trusted partners who assist us with analyti
 
 - **Google Analytics** (optional, with consent)
 - **Stripe and LemonSqueezy**, which processed past payments and retain those records under their own policies; no new payment data is collected (no direct tracking here)
-- Hosting providers such as Railway and hostcreators.sk
+- Hosting providers such as Railway
 
 We disclose any third-party cookies and link to their privacy policies where applicable.
 
@@ -89,7 +89,7 @@ Cookies may be session-based (deleted after you close your browser) or persisten
 
 ## 7. Updates to This Cookie Policy
 
-We may update this policy to reflect changes in our practices or legal requirements. The latest version is always available at [https://docs.teanote.xyz/cookies](https://docs.teanote.xyz/cookies). Continued use of Teanote services signifies acceptance of updated policies.
+We may update this policy to reflect changes in our practices or legal requirements. The latest version is always available at [https://docs.teakku.com/cookies](https://docs.teakku.com/cookies). Continued use of Teakku services signifies acceptance of updated policies.
 
 ***
 
@@ -98,7 +98,7 @@ We may update this policy to reflect changes in our practices or legal requireme
 If you have questions or concerns about cookies or privacy, please contact:
 
 Name: **Daniel Radosa**  
-E-mail: [info@teanote.xyz](mailto:info@teanote.xyz)
+E-mail: [info@teakku.com](mailto:info@teakku.com)
 
 ***
 
