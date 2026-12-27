@@ -35,6 +35,8 @@ i18n
         lng: cachedLanguage(),
         fallbackLng: "en",
         interpolation: { escapeValue: false },
+        // i18next's advert in every visitor's console.
+        showSupportNotice: false,
     })
 
 export default i18n

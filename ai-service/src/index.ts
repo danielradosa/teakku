@@ -133,7 +133,8 @@ async function callClaude(systemPrompt: string, userPrompt: string): Promise<Cla
     }
 
     if (response.stop_reason === 'refusal') {
-        console.warn('Anthropic refusal, category:', response.stop_details?.category ?? 'none')
+        const details = response.stop_details
+        console.warn('Anthropic refusal, category:', (details?.type === 'refusal' && details.category) || 'none')
         return { kind: 'refusal' }
     }
     if (response.stop_reason === 'max_tokens') {

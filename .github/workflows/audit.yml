@@ -1,0 +1,30 @@
+name: Weekly audit
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A report, not a gate: every alert, dev packages included, in the run summary.
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: npm audit
+        run: |
+          for dir in client ai-service site; do
+            {
+              echo "## $dir"
+              echo '```'
+              (cd "$dir" && npm audit --package-lock-only) || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY" 2>&1
+          done
