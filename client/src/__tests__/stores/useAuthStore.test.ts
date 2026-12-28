@@ -338,7 +338,8 @@ describe('useAuthStore', () => {
             // AppInitializer logs the failure and starts the app with this state.
             await expect(useAuthStore.getState().initAuth()).rejects.toBe(failure)
 
-            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(1)
+            // The store's own listener for password links, and initAuth's.
+            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(2)
             expect(useAuthStore.getState()).toMatchObject({
                 user: { id: 'user-1' },
                 session: { access_token: cached.access_token },
@@ -365,7 +366,8 @@ describe('useAuthStore', () => {
 
             await expect(useAuthStore.getState().initAuth()).rejects.toThrow('lock timeout')
 
-            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(1)
+            // The store's own listener for password links, and initAuth's.
+            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(2)
             expect(useAuthStore.getState()).toMatchObject({ user: null, session: null, initialized: true, loading: false })
 
             const fresh = makeSession('user-2')
@@ -387,6 +389,22 @@ describe('useAuthStore', () => {
         expect(auth.signOut).toHaveBeenCalledOnce()
         expect(Object.keys(localStorage)).toEqual(['unrelated'])
         expect(useAuthStore.getState()).toMatchObject({ user: null, session: null })
+    })
+
+    it('remembers whose password link was opened, also before initAuth() listens, until that user signs out', async () => {
+        const session = makeSession('user-1')
+        const useAuthStore = await loadStore()
+        auth.signOut.mockResolvedValue({ error: null })
+
+        authListener()('SIGNED_IN', session)
+        expect(useAuthStore.getState().passwordLinkUserId).toBeNull()
+
+        authListener()('PASSWORD_RECOVERY', session)
+        authListener()('TOKEN_REFRESHED', session)
+        expect(useAuthStore.getState().passwordLinkUserId).toBe('user-1')
+
+        await useAuthStore.getState().signOut()
+        expect(useAuthStore.getState().passwordLinkUserId).toBeNull()
     })
 
     describe('signing out empties this tab', () => {

@@ -1,4 +1,6 @@
 import '@/lang'
+import { lazy, Suspense } from 'react'
+import type { ReactElement } from 'react'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import toast, { useToasterStore } from 'react-hot-toast'
@@ -23,13 +25,15 @@ function Dashboard() {
     return <><p>dashboard</p>{toasts.map(shown => <p key={shown.id}>{String(shown.message)}</p>)}</>
 }
 
-function renderPage() {
+function renderPage(app: ReactElement = <Dashboard />) {
     return render(
         <MemoryRouter initialEntries={['/reset-password']}>
-            <Routes>
-                <Route path="/reset-password" element={<ResetPasswordPage />} />
-                <Route path="/" element={<Dashboard />} />
-            </Routes>
+            <Suspense fallback={<p>loading</p>}>
+                <Routes>
+                    <Route path="/reset-password" element={<ResetPasswordPage />} />
+                    <Route path="/" element={app} />
+                </Routes>
+            </Suspense>
         </MemoryRouter>
     )
 }
@@ -57,15 +61,14 @@ const isLoader = (el: Element) => el.getAttribute('role') === 'status'
 
 beforeEach(() => {
     vi.clearAllMocks()
-    // The auth client has accepted the link: it signs the user in and empties the hash.
-    useAuthStore.setState({ user: { id: 'user-1' } as User, session: null, initialized: true })
+    // The auth client has accepted the link for this user and signed them in.
+    useAuthStore.setState({ user: { id: 'user-1' } as User, session: null, initialized: true, passwordLinkUserId: 'user-1' })
     vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
 afterEach(async () => {
     vi.restoreAllMocks()
     toast.remove()
-    window.history.replaceState(null, '', '/')
     await switchToEnglish()
 })
 
@@ -82,6 +85,31 @@ describe('ResetPasswordPage after a good link', () => {
         expect(auth.updateUser).toHaveBeenCalledWith({ password: 'new-secret' })
         expect(screen.getByText('dashboard')).toBeInTheDocument()
         expect(screen.getByText('Your new password is saved.')).toBeInTheDocument()
+    })
+
+    it('uses the link up: one password for one link', async () => {
+        const update = pendingUpdate()
+        const { container, unmount } = renderPage()
+        await fill(container, 'new-secret', 'new-secret')
+        await update.succeed()
+        unmount()
+
+        expect(renderPage().container.querySelectorAll('input')).toHaveLength(0)
+    })
+
+    // The dashboard is a chunk of its own: until it has loaded, this page stays
+    // on screen, with its link used up.
+    it('does not call the link dead while the app is still loading after a save', async () => {
+        const StillLoading = lazy(() => new Promise<never>(() => {}))
+        const update = pendingUpdate()
+        const { container } = renderPage(<StillLoading />)
+
+        await fill(container, 'new-secret', 'new-secret')
+        await update.succeed()
+
+        expect(useAuthStore.getState().passwordLinkUserId).toBeNull()
+        expect(container.querySelector('.msg.error')).toBeNull()
+        expect(screen.getByRole('button', { name: 'Saving...' })).toBeDisabled()
     })
 
     it('sends nothing while the two passwords differ', async () => {
@@ -145,25 +173,25 @@ describe('ResetPasswordPage without a good link', () => {
     }
 
     it('offers a new link when nobody is signed in', () => {
-        useAuthStore.setState({ user: null, session: null })
+        useAuthStore.setState({ user: null, session: null, passwordLinkUserId: null })
         expectNoForm(renderPage().container)
     })
 
-    // Otherwise a dead link for one account would change the password of the
-    // account this browser happens to be signed in to.
-    it('offers a new link when the link was refused, also while another account is signed in', () => {
-        window.history.replaceState(null, '', '/reset-password#error=access_denied&error_code=otp_expired')
+    // Otherwise anyone at a browser left signed in could set a new password
+    // without knowing the old one.
+    it('offers a new link to a user who is signed in but came without a link', () => {
+        useAuthStore.setState({ passwordLinkUserId: null })
         expectNoForm(renderPage().container)
     })
 
-    it('offers a new link when the auth client could not use the link and left its tokens in the address', () => {
-        window.history.replaceState(null, '', '/reset-password#access_token=a&refresh_token=b&type=recovery')
+    it('offers a new link when the link was for another account than the one signed in now', () => {
+        useAuthStore.setState({ passwordLinkUserId: 'user-2' })
         expectNoForm(renderPage().container)
     })
 
     it('reads from the language files', async () => {
         await switchToMarkerLanguage()
-        useAuthStore.setState({ user: null, session: null })
+        useAuthStore.setState({ user: null, session: null, passwordLinkUserId: null })
         const { container } = renderPage()
         expect(untranslatedText(container)).toEqual([])
     })

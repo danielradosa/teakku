@@ -6,18 +6,13 @@ import toast from 'react-hot-toast'
 import { useAuthStore } from '@/stores/useAuthStore'
 import Loader from '@/components/Loader'
 
-// The link in the e-mail opens this page. The auth client signs its user in and
-// empties the address's hash before the app renders; what it could not use (an
-// error, or tokens it could not check) is still there. The form then stays
-// away: it would change the password of whoever is signed in to this browser.
-const linkWasRefused = () => window.location.hash.length > 1
-
 export default function ResetPasswordPage() {
-    const user = useAuthStore((s) => s.user)
+    // Being signed in is not enough: the form asks for no old password, so only
+    // the user whose link opened this tab gets it.
+    const cameByLink = useAuthStore((s) => s.user !== null && s.user.id === s.passwordLinkUserId)
     const updatePassword = useAuthStore((s) => s.updatePassword)
     const navigate = useNavigate()
 
-    const [refused] = useState(linkWasRefused)
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -34,9 +29,9 @@ export default function ResetPasswordPage() {
 
         setIsSubmitting(true)
         const err = await updatePassword(password)
-        setIsSubmitting(false)
 
         if (err) {
+            setIsSubmitting(false)
             console.error('[ResetPasswordPage] saving the password failed', err)
             setError(err.message || t('signup_error_fallback'))
             return
@@ -45,7 +40,8 @@ export default function ResetPasswordPage() {
         navigate('/', { replace: true })
     }
 
-    if (refused || !user) {
+    // A saved password uses the link up; until the app opens, the form stays.
+    if (!cameByLink && !isSubmitting) {
         return (
             <section className="login">
                 <div className="login-form password-form">

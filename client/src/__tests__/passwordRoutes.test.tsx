@@ -26,6 +26,14 @@ async function openApp(address: string) {
     await import('@/main')
 }
 
+/** A session this browser already holds before the app opens. */
+function signIn(id: string) {
+    const expires_at = Math.floor(Date.now() / 1000) + 3600
+    localStorage.setItem('sb-abcdefghijklmnopqrst-auth-token', JSON.stringify({
+        access_token: 'other', refresh_token: 'o', token_type: 'bearer', expires_in: 3600, expires_at, user: { id },
+    }))
+}
+
 beforeEach(() => {
     localStorage.clear()
     server.fetch.mockReset()
@@ -61,15 +69,18 @@ describe('the password pages in the app', () => {
         expect(JSON.parse(String(init!.body))).toMatchObject({ password: 'new-secret' })
     })
 
+    it('/reset-password without a link shows no form to a user who is signed in here', async () => {
+        signIn('other-user')
+        await openApp('/reset-password')
+        expect(await screen.findByText(/This link has expired or was already used/)).toBeInTheDocument()
+        expect(screen.queryByLabelText(/New password/)).toBeNull()
+    })
+
     it.each([
         ['the server refused', '/reset-password#error=access_denied&error_code=otp_expired&error_description=expired', 0],
         ['whose tokens the server does not know', GOOD_LINK, 1],
     ])('a link %s explains itself, also while another account is signed in here', async (_, address, serverCalls) => {
-        const expires_at = Math.floor(Date.now() / 1000) + 3600
-        localStorage.setItem('sb-abcdefghijklmnopqrst-auth-token', JSON.stringify({
-            access_token: 'other', refresh_token: 'o', token_type: 'bearer', expires_in: 3600, expires_at,
-            user: { id: 'other-user', email: 'other@example.com' },
-        }))
+        signIn('other-user')
         server.fetch.mockResolvedValue(json({ code: 'bad_jwt', message: 'invalid JWT' }, 403))
 
         await openApp(address)
