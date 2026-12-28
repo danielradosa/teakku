@@ -1,8 +1,9 @@
 import '@/lang'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import type { AuthError, User } from '@supabase/supabase-js'
+import ForgotPasswordPage from '@/pages/ForgotPasswordPage'
 import LoginPage from '@/pages/LoginPage'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { marker, switchToEnglish, switchToMarkerLanguage, untranslatedText } from '@/__tests__/support/markerLanguage'
@@ -73,6 +74,26 @@ describe('LoginPage fields', () => {
     })
 })
 
+describe('LoginPage "Forgot password?"', () => {
+    it('opens the page that sends the link, with the e-mail typed so far', async () => {
+        const user = userEvent.setup()
+        const { container } = render(
+            <MemoryRouter initialEntries={['/login']}>
+                <Routes>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                </Routes>
+            </MemoryRouter>
+        )
+
+        await user.type(container.querySelector('input[type="email"]')!, 'tea@example.com')
+        await user.click(screen.getByRole('link', { name: 'Forgot password?' }))
+
+        expect(screen.getByRole('heading').textContent).toBe('Forgot your password?')
+        expect(container.querySelector('input[type="email"]')).toHaveValue('tea@example.com')
+    })
+})
+
 describe('LoginPage text', () => {
     it('comes from the language files: the page, the button while signing in, and the messages it composes', async () => {
         const user = userEvent.setup()
@@ -80,7 +101,7 @@ describe('LoginPage text', () => {
         const { container } = renderPage()
 
         expect(untranslatedText(container)).toEqual([])
-        expect(screen.getByRole('link', { name: marker('login_forgot_password') })).toHaveAttribute('href', '#')
+        expect(screen.getByRole('link', { name: marker('login_forgot_password') })).toHaveAttribute('href', '/forgot-password')
         expect(screen.getByRole('link', { name: marker('login_no_account') })).toHaveAttribute('href', '/signup')
 
         let signIn = pendingSignIn()
@@ -109,7 +130,7 @@ describe('LoginPage text', () => {
         expect([...container.querySelectorAll('.basic-label')].map(el => el.textContent)).toEqual(['* E-mail:', '* Password:'])
         expect(container.querySelector('input:not([type="password"])')).toHaveAttribute('placeholder', 'e.g. joshie@site.com')
         expect(container.querySelector('input[type="password"]')).toHaveAttribute('placeholder', '**************')
-        expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '#')
+        expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/forgot-password')
         expect(screen.getByRole('button').textContent).toBe('Log in →')
         expect(container.querySelector('.new-account')!.textContent).toBe('No account yet? Create one.')
         expect(screen.getByRole('link', { name: 'Create one' })).toHaveAttribute('href', '/signup')

@@ -15,6 +15,8 @@ interface AuthState {
     signUp: (email: string, password: string) => Promise<AuthError | null>
     signIn: (email: string, password: string) => Promise<AuthError | null>
     signInWithProvider: (provider: 'google' | 'apple') => Promise<AuthError | null>
+    sendPasswordLink: (email: string) => Promise<AuthError | null>
+    updatePassword: (password: string) => Promise<AuthError | null>
     signOut: () => Promise<void>
 }
 
@@ -103,6 +105,20 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     signInWithProvider: async (provider) => {
         const { error } = await supabase.auth.signInWithOAuth({ provider })
+        return error
+    },
+
+    // Supabase follows redirectTo only when the project's redirect list allows
+    // the address; otherwise the link opens the project's Site URL.
+    sendPasswordLink: async (email) => {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: `${window.location.origin}/reset-password`,
+        })
+        return error
+    },
+
+    updatePassword: async (password) => {
+        const { error } = await supabase.auth.updateUser({ password })
         return error
     },
 
