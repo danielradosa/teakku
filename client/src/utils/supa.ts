@@ -1,3 +1,5 @@
+// First: it reads the address before the client below changes it.
+import '@/helpers/passwordLink'
 import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL!

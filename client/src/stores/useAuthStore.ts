@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import supabase from '@/utils/supa'
 import { BREW_SESSION_KEY, LANGUAGE_KEY } from '@/helpers/storageKeys'
+import { openedByPasswordLink } from '@/helpers/passwordLink'
 import { announceSignOut, resetAfterSignOut } from '@/helpers/signOut'
 import { storage } from '@/helpers/storage'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
@@ -163,7 +164,11 @@ export const useAuthStore = create<AuthState>((set) => ({
 
 // The client says once that the auth server accepted a password link, as soon
 // as it has checked it. That can be before initAuth() listens, so this listener
-// starts as the module loads, in the same tick as the client.
+// starts as the module loads, in the same tick as the client. The client also
+// tells the browser's other tabs; the link counts only in the tab it opened.
 supabase.auth.onAuthStateChange((event, session) => {
-    if (event === 'PASSWORD_RECOVERY') useAuthStore.setState({ passwordLinkUserId: session?.user.id ?? null })
+    if (event === 'PASSWORD_RECOVERY' && openedByPasswordLink) {
+        useAuthStore.setState({ passwordLinkUserId: session?.user.id ?? null })
+    }
+    if (event === 'SIGNED_OUT') useAuthStore.setState({ passwordLinkUserId: null })
 })

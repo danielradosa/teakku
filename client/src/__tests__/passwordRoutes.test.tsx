@@ -12,17 +12,7 @@ const json = (body: object, status = 200) =>
 async function openApp(address: string) {
     window.history.replaceState(null, '', address)
     document.body.innerHTML = '<div id="root"></div>'
-    vi.resetModules()
-    // The client reads the link from the address once, when it is created, and a
-    // mocked module outlives resetModules(): register it again for a new client.
-    vi.doMock('@/utils/supa', async () => {
-        const { createClient } = await import('@supabase/supabase-js')
-        return {
-            default: createClient('https://abcdefghijklmnopqrst.supabase.co', 'anon-key', {
-                global: { fetch: (url, init) => server.fetch(String(url), init) },
-            }),
-        }
-    })
+    vi.resetModules() // A new auth client: it reads the link from the address once, when it is created.
     await import('@/main')
 }
 
@@ -35,9 +25,17 @@ function signIn(id: string) {
 }
 
 beforeEach(() => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://abcdefghijklmnopqrst.supabase.co')
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon-key')
+    vi.stubGlobal('fetch', (url: RequestInfo | URL, init?: RequestInit) => server.fetch(String(url), init))
     localStorage.clear()
     server.fetch.mockReset()
     server.fetch.mockResolvedValue(json({ id: 'user-1', aud: 'authenticated', email: 'tea@example.com' }))
+})
+
+afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
 })
 
 describe('the password pages in the app', () => {
