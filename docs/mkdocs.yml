@@ -1,4 +1,5 @@
 site_name: Teakku
+site_url: https://docs.teakku.com/
 nav:
   - Home: index.md
   - About: about.md
