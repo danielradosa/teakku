@@ -1,0 +1,3 @@
+# Read by Railpack, Railway's builder. Its default for an Astro site is to answer
+# every unknown address with the home page and a 200; this makes it a 404.
+index_fallback: false

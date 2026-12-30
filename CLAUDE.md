@@ -97,14 +97,17 @@ Edge functions are Deno scripts using import maps (`import_map.json`); their sou
 
 ### Deploying
 
-- **Marketing site and docs**: nowhere at the moment. The gitignored `deploy.sh` rsyncs to the old HostCreators host through a name of the lost `teanote.xyz` domain: don't run it. Both are to move to Railway once `teakku.com` is connected.
+- **Marketing site and docs**: not hosted yet (2026-12-30). Each is meant to be a Railway Website service (static files, no container) on this repository's `main`, with root directory `/site` or `/docs`. `site/Staticfile` makes an unknown address a 404, where Railpack's default for Astro is the home page with a 200. `docs/Staticfile` names the tracked build in `docs/site/`; without it Railpack cannot build the folder. The site's build needs the variable `PUBLIC_FORMSPREE_ENDPOINT`: without it the build still passes, but the contact form posts to a placeholder. Add no `railway.toml`: Railway stops reading them on 2027-01-01, the one in `ai-service/` included. The gitignored `deploy.sh` rsyncs to the old HostCreators host through a name of the lost `teanote.xyz` domain: don't run it.
 - **ai-service**: `cd ai-service && railway up --service ai-service --detach`. Linked to project `teanote` (ID `16b8e8b0-bd5c-470d-831a-c0484f9bbca9`), service ID `e73a6754-e235-4a00-8e3b-20a822a3d2f9`. Public URL: `https://ai-service-production-9280.up.railway.app`.
 - **Client app**: the Railway project `teanote` also has a service named `teanote` that builds `/client` from GitHub `danielradosa/teakku`, branch `main`, so every push to `main` deploys the app. Its build settings live on Railway; no file in this repo configures them. The `ai-service` service has no GitHub source: a push never deploys it, only `railway up` does (both checked with the Railway CLI on 2026-11-14).
 - **Order**: deploy the AI service first, and push a client change that depends on it only once that deploy is live; pushing first ships a client that calls the old service.
 - **Edge functions** are deployed by other means not captured in this repo — ask before assuming.
 
-**Domain and DNS** (2026-12-27):
-- `teakku.com` (site), `app.teakku.com` (app) and `docs.teakku.com` (docs) are the addresses in the code. None is connected yet: until then the app is reachable only at `teanote-production.up.railway.app`, and `info@teakku.com`, which the legal pages name, receives nothing.
+**Domain and DNS** (2026-12-30):
+- `teakku.com` (site), `app.teakku.com` (app) and `docs.teakku.com` (docs) are the addresses in the code. The domain is registered, with its DNS at HostCreators, but no name points at Railway yet: until then the app is reachable only at `teanote-production.up.railway.app`. `info@teakku.com`, which the legal pages name, needs a mailbox; the domain's mail records already point at HostCreators.
+- To connect a name, add it to its Railway service and create both records Railway shows, CNAME and TXT. `teakku.com` itself cannot have a plain CNAME: it needs an ALIAS or a flattened CNAME from the DNS host. Leave the MX and SPF records as they are. `www.teakku.com` should redirect to `teakku.com` (a Railway edge rule on the site's service).
+- Then, in Supabase (Authentication, URL Configuration), make `https://app.teakku.com` the Site URL and add the app's new addresses to the redirect list. Until that is done every link in an e-mail opens the old address.
+- Keep `teanote-production.up.railway.app` working, without a redirect, after the move. Browsers store data per address, so records not yet synced and the signed-in session stay at the old one. While the app answers at both, `CORS_ORIGIN` of the AI service stays `*`: it takes one address only.
 - `teanote.xyz` lapsed on 2026-11-03 and is being deleted by the registry (redemption period since 2026-12-14). Nothing may depend on it, mail included.
 
 ## Architecture: the offline-first sync model
