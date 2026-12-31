@@ -323,8 +323,10 @@ export class FakeSupabase {
 
     readonly client = {
         from: (table: string) => new FakeQuery(this, table),
-        // Only the call useAuthStore.signOut() makes; tests sign in through the store.
+        // Only the calls useAuthStore makes as it loads and in signOut(); tests sign
+        // in through the store, and this server sends no auth events.
         auth: {
+            onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
             signOut: () => Promise.resolve({ error: null }),
         },
         channel: () => {

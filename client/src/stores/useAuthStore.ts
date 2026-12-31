@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import supabase from '@/utils/supa'
 import { BREW_SESSION_KEY, LANGUAGE_KEY } from '@/helpers/storageKeys'
+import { openedByPasswordLink } from '@/helpers/passwordLink'
 import { announceSignOut, resetAfterSignOut } from '@/helpers/signOut'
 import { storage } from '@/helpers/storage'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
@@ -11,10 +12,14 @@ interface AuthState {
     session: Session | null
     initialized: boolean
     loading: boolean
+    /** The user whose link from a forgotten-password e-mail opened this tab; only they may set a password without the old one. */
+    passwordLinkUserId: string | null
     initAuth: () => Promise<void>
     signUp: (email: string, password: string) => Promise<AuthError | null>
     signIn: (email: string, password: string) => Promise<AuthError | null>
     signInWithProvider: (provider: 'google' | 'apple') => Promise<AuthError | null>
+    sendPasswordLink: (email: string) => Promise<AuthError | null>
+    updatePassword: (password: string) => Promise<AuthError | null>
     signOut: () => Promise<void>
 }
 
@@ -47,6 +52,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     session: getCachedSession(),
     initialized: false,
     loading: !getCachedSession(),
+    passwordLinkUserId: null,
 
     initAuth: async () => {
         const cached = getCachedSession()
@@ -106,6 +112,21 @@ export const useAuthStore = create<AuthState>((set) => ({
         return error
     },
 
+    // Supabase follows redirectTo only when the project's redirect list allows
+    // the address; otherwise the link opens the project's Site URL.
+    sendPasswordLink: async (email) => {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: `${window.location.origin}/reset-password`,
+        })
+        return error
+    },
+
+    updatePassword: async (password) => {
+        const { error } = await supabase.auth.updateUser({ password })
+        if (!error) set({ passwordLinkUserId: null })
+        return error
+    },
+
     signOut: async () => {
         // This device signs out whatever the auth client reports, as before, or
         // throws (it removes its own stored session through localStorage too).
@@ -132,6 +153,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         set({
             user: null,
             session: null,
+            passwordLinkUserId: null,
         })
 
         // And this tab's in-memory copy of the account: its lists, settings and
@@ -139,3 +161,14 @@ export const useAuthStore = create<AuthState>((set) => ({
         resetAfterSignOut()
     }
 }))
+
+// The client says once that the auth server accepted a password link, as soon
+// as it has checked it. That can be before initAuth() listens, so this listener
+// starts as the module loads, in the same tick as the client. The client also
+// tells the browser's other tabs; the link counts only in the tab it opened.
+supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY' && openedByPasswordLink) {
+        useAuthStore.setState({ passwordLinkUserId: session?.user.id ?? null })
+    }
+    if (event === 'SIGNED_OUT') useAuthStore.setState({ passwordLinkUserId: null })
+})

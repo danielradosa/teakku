@@ -338,7 +338,8 @@ describe('useAuthStore', () => {
             // AppInitializer logs the failure and starts the app with this state.
             await expect(useAuthStore.getState().initAuth()).rejects.toBe(failure)
 
-            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(1)
+            // The store's own listener for password links, and initAuth's.
+            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(2)
             expect(useAuthStore.getState()).toMatchObject({
                 user: { id: 'user-1' },
                 session: { access_token: cached.access_token },
@@ -365,7 +366,8 @@ describe('useAuthStore', () => {
 
             await expect(useAuthStore.getState().initAuth()).rejects.toThrow('lock timeout')
 
-            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(1)
+            // The store's own listener for password links, and initAuth's.
+            expect(auth.onAuthStateChange).toHaveBeenCalledTimes(2)
             expect(useAuthStore.getState()).toMatchObject({ user: null, session: null, initialized: true, loading: false })
 
             const fresh = makeSession('user-2')
@@ -387,6 +389,54 @@ describe('useAuthStore', () => {
         expect(auth.signOut).toHaveBeenCalledOnce()
         expect(Object.keys(localStorage)).toEqual(['unrelated'])
         expect(useAuthStore.getState()).toMatchObject({ user: null, session: null })
+    })
+
+    describe('a link from a forgotten-password e-mail', () => {
+        afterEach(() => window.history.replaceState(null, '', '/'))
+
+        /** The store as it loads in a tab at this address; initAuth() has not run yet. */
+        async function loadStoreAt(address: string) {
+            window.history.replaceState(null, '', address)
+            const useAuthStore = await loadStore()
+            // The auth client empties the hash before it says that the link was accepted.
+            window.history.replaceState(null, '', '/reset-password')
+            return useAuthStore
+        }
+        const LINK = '/reset-password#access_token=a&refresh_token=r&type=recovery'
+        const session = makeSession('user-1')
+
+        it('is remembered with its user once the server accepted it, until that user signs out here', async () => {
+            const useAuthStore = await loadStoreAt(LINK)
+            auth.signOut.mockResolvedValue({ error: null })
+
+            authListener()('SIGNED_IN', session)
+            expect(useAuthStore.getState().passwordLinkUserId).toBeNull()
+
+            authListener()('PASSWORD_RECOVERY', session)
+            authListener()('TOKEN_REFRESHED', session)
+            expect(useAuthStore.getState().passwordLinkUserId).toBe('user-1')
+
+            await useAuthStore.getState().signOut()
+            expect(useAuthStore.getState().passwordLinkUserId).toBeNull()
+        })
+
+        it('is forgotten when the session ends elsewhere, in another tab for one', async () => {
+            const useAuthStore = await loadStoreAt(LINK)
+            authListener()('PASSWORD_RECOVERY', session)
+
+            authListener()('SIGNED_OUT', null)
+
+            expect(useAuthStore.getState().passwordLinkUserId).toBeNull()
+        })
+
+        // The auth client passes its events on to the browser's other tabs.
+        it('counts only in the tab it opened', async () => {
+            const useAuthStore = await loadStoreAt('/login')
+
+            authListener()('PASSWORD_RECOVERY', session)
+
+            expect(useAuthStore.getState().passwordLinkUserId).toBeNull()
+        })
     })
 
     describe('signing out empties this tab', () => {

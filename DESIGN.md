@@ -199,7 +199,7 @@ Current themes:
 
 ### Auth pages
 
-`.login` and `.signup` are full-viewport (`100dvh`) with a diagonal gradient `linear-gradient(235deg, var(--brand-primary) 0%, var(--surface-color) 100%)`. The form is centered with a giant emoji as logo (`128px`). Submit button is centered (`align-self: center`), with auxiliary links (`.forgot-pwd`, `.new-account`) below in `13px` bold.
+`.login` and `.signup` are full-viewport (`100dvh`) with a diagonal gradient `linear-gradient(235deg, var(--brand-primary) 0%, var(--surface-color) 100%)`. The form is centered with a giant emoji as logo (`128px`). Submit button is centered (`align-self: center`), with auxiliary links (`.forgot-pwd`, `.new-account`) below in `13px` bold. `/forgot-password` and `/reset-password` reuse `.login` with `.password-form`, which keeps the form 320px wide at most, because their sentences would stretch it.
 
 ### Loading / sync feedback
 

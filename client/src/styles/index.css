@@ -474,6 +474,20 @@ header .logo a {
   }
 }
 
+/* These pages carry whole sentences, which would otherwise set the form's width. */
+.password-form {
+  width: calc(100% - 32px);
+  max-width: 320px;
+
+  p {
+    text-align: center;
+  }
+
+  .msg a {
+    color: inherit;
+  }
+}
+
 input[type="checkbox"] {
   appearance: checkbox;
 }

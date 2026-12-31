@@ -20,6 +20,8 @@ const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const AccountPage = lazy(() => import('@/pages/AccountPage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const SignupPage = lazy(() => import('@/pages/SignupPage'))
+const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage'))
 
 const pageFallback = (
   <div style={{ minHeight: '50dvh', display: 'grid', placeItems: 'center' }}>
@@ -31,7 +33,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
       <AppInitializer>
-        {/* For the login and signup pages and the shell itself; App has its own for its pages. */}
+        {/* For the login, signup and password pages and the shell itself; App has its own for its pages. */}
         <PageErrorBoundary>
           <Suspense fallback={pageFallback}>
             <Routes>
@@ -46,6 +48,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
               <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
               <Route path="/signup" element={<PublicRoute><SignupPage /></PublicRoute>} />
+              {/* Open to everyone: the link in the e-mail signs its user in before the page shows. */}
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
 
               <Route path="*" element={<ProtectedRoute><App /></ProtectedRoute>} />
             </Routes>

@@ -72,9 +72,9 @@ export default function LoginPage() {
                     />
                 </label>
 
-                <a href="#" className="forgot-pwd">
+                <Link to="/forgot-password" state={{ email }} className="forgot-pwd">
                     {t('login_forgot_password')}
-                </a>
+                </Link>
 
                 <button
                     type="submit"
